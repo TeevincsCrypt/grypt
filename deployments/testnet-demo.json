@@ -1,0 +1,124 @@
+{
+  "network": "testnet",
+  "startedAt": "2026-12-20T09:51:42.438Z",
+  "steps": [
+    {
+      "label": "approvers #1 (ML-DSA-44) + #3 (ML-DSA-87) granted demo-bot-ni0f; policy hash 2c0215cc4ee14c99… stored on-chain",
+      "hash": "a9843d113800c3dcc666c36092f13895d479b03c68a6c2d6a34cf0d8bca66969",
+      "ledger": 6347331
+    },
+    {
+      "label": "agent x402 /api/forecast?city=Lisbon",
+      "hash": "4e133f53971ed055bdb8039c8e8b9b041d168c2b4cf29914b0e4861f1fd5490d"
+    },
+    {
+      "label": "agent mpp-charge /api/research?topic=stellar",
+      "hash": "ce17373eb08c9d5d1bdacd616bdc45877cfdece6a30fd0368f18433efbfded44"
+    },
+    {
+      "label": "agent mpp-session session #4 settlement",
+      "hash": "5f6ec7a8293f704b2492da3b68a744f6ba8fddb70e7aaacc3d2bb9e85ae21f5b"
+    },
+    {
+      "label": "pay an address outside the whitelist",
+      "denied": "RecipientNotAllowed (#26): recipient is not on the agent whitelist",
+      "code": 26
+    },
+    {
+      "label": "use a payment type the delegation excludes (plain transfer)",
+      "denied": "PaymentTypeNotAllowed (#25): payment type not allowed by the agent policy",
+      "code": 25
+    },
+    {
+      "label": "exceed the 2 XLM per-transaction cap",
+      "denied": "AgentPerTxLimitExceeded (#29): amount exceeds the agent per-transaction limit",
+      "code": 29
+    },
+    {
+      "label": "submitting the violating payment on-chain anyway",
+      "denied": "RecipientNotAllowed (#26): recipient is not on the agent whitelist — pay",
+      "code": 26
+    },
+    {
+      "label": "approver #2 froze the account (Ed25519 alone is enough to stop funds)",
+      "hash": "dbbd7a2e7548bc1933797282dc31cd6543395f5cd8074abe1afab49e62163b60",
+      "ledger": 6347337
+    },
+    {
+      "label": "agent buys a forecast while frozen",
+      "denied": "Frozen (#10): the account is frozen; no value can leave it",
+      "code": 10
+    },
+    {
+      "label": "approvers #1 + #3 unfroze the account (ML-DSA quorum required)",
+      "hash": "06f1b638bc6252df3a0c7dd559e13ee3d167df0a38d7f0013a2b852c3086b48e",
+      "ledger": 6347338
+    },
+    {
+      "label": "approver #2 revoked demo-bot-ni0f",
+      "hash": "ded4bf66d58325bddfaec9e7130475b87321951f51e8f02c193202788ca2bb9e",
+      "ledger": 6347339
+    },
+    {
+      "label": "revoked agent tries to pay",
+      "denied": "AgentNotActive (#22): agent delegation is paused or revoked",
+      "code": 22
+    }
+  ],
+  "account": "CASBK7VRJRHI5ESUUREHPOBKTOAFMFMNLI2BOWG4VI3GA2U5P7PUAGPZ",
+  "wasmHash": "28a6803258daa6f184c87c9390071ee380814e4bbdefb0c4a937297c70df4744",
+  "merchant": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+  "agent": "GDU37WFF6I325HTMHW5N54QTSYAE4JH3QV2HAQXBHBFGO3FPZFLXTY37",
+  "agentRun": {
+    "planner": "llm:openai/gpt-oss-120b",
+    "payments": [
+      {
+        "path": "/api/forecast?city=Lisbon",
+        "protocol": "x402",
+        "amount": "0.25",
+        "tx": "4e133f53971ed055bdb8039c8e8b9b041d168c2b4cf29914b0e4861f1fd5490d"
+      },
+      {
+        "path": "/api/research?topic=stellar",
+        "protocol": "mpp-charge",
+        "amount": "1",
+        "tx": "ce17373eb08c9d5d1bdacd616bdc45877cfdece6a30fd0368f18433efbfded44",
+        "receiptId": "11"
+      },
+      {
+        "path": "/api/news?topic=stellar",
+        "protocol": "mpp-session",
+        "amount": "0.1",
+        "tx": null,
+        "sessionId": 4
+      },
+      {
+        "path": "/api/news?topic=stellar",
+        "protocol": "mpp-session",
+        "amount": "0.1",
+        "tx": null,
+        "sessionId": 4
+      },
+      {
+        "path": "session #4 settlement",
+        "protocol": "mpp-session",
+        "amount": "0.2",
+        "tx": "5f6ec7a8293f704b2492da3b68a744f6ba8fddb70e7aaacc3d2bb9e85ae21f5b",
+        "closeTx": "4344e1841c84351ffc5264bd508822719150aa84865f007117186fe246f8cdf7"
+      }
+    ],
+    "denials": [
+      {
+        "path": "/api/dataset",
+        "code": 29,
+        "reason": "AgentPerTxLimitExceeded (#29): amount exceeds the agent per-transaction limit"
+      }
+    ]
+  },
+  "summary": {
+    "spent": "1.45",
+    "receipts": 3,
+    "events": 9
+  },
+  "finishedAt": "2026-12-20T09:52:32.038Z"
+}

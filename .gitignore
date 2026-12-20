@@ -1,0 +1,6 @@
+target/
+node_modules/
+.grypt/
+.env
+*.log
+.stellar/

@@ -1,0 +1,20 @@
+[package]
+name = "grypt-account"
+description = "Grypt: quantum-resistant Soroban smart account with policy-bound AI agent delegation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+ml-dsa = { version = "0.1.1", default-features = false, features = ["alloc"] }
+ed25519-dalek = { version = "2", features = ["rand_core"] }

@@ -3,186 +3,179 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Grypt — control plane</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23131a2a'/><path d='M16 6l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z' fill='none' stroke='%237aa2ff' stroke-width='2.4'/></svg>" />
-  <link rel="stylesheet" href="/style.css" />
+  <title>Grypt · Quantum-resistant spending accounts for AI agents</title>
+  <meta name="description" content="Grypt is a quantum-resistant Soroban smart account that delegates limited, rule-based spending power to AI agents. ML-DSA approvers, per-agent caps, x402 and MPP payments, instant revoke, full on-chain audit." />
+  <meta property="og:title" content="Grypt: give AI agents a budget, not your keys" />
+  <meta property="og:description" content="Quantum-resistant Stellar smart account with policy-bound agent delegation over transfer, x402 and MPP." />
+  <meta property="og:image" content="/assets/app-board.jpg" />
+  <meta name="theme-color" content="#0e0e11" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/landing.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 4l10 5v7c0 6-4.2 10.6-10 12-5.8-1.4-10-6-10-12V9z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11.5 16.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div>
-        <div class="brand-name">Grypt</div>
-        <div class="brand-sub">quantum-resistant smart account</div>
-      </div>
-    </div>
-    <div class="account">
-      <span class="net" id="network">—</span>
-      <a id="contract" class="mono" target="_blank" rel="noopener">loading…</a>
-      <span id="state-pill" class="pill">—</span>
-    </div>
-    <div class="top-actions rw">
-      <button class="btn danger" id="freeze-btn" title="Single approver, either scheme">Emergency freeze</button>
-      <button class="btn" id="unfreeze-btn" hidden>Unfreeze</button>
-    </div>
+  <header class="nav">
+    <a class="brand" href="/"><span class="mark"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>grypt</a>
+    <nav class="links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#protocols">Payments</a>
+      <a href="#testnet">Testnet</a>
+      <a href="https://github.com/TeevincsCrypt/grypt" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <a class="btn dark" href="/app/">Open dashboard <span aria-hidden="true">→</span></a>
   </header>
 
-  <div class="ro-banner ro">Public read-only view of a live testnet account. Every value below is read from Soroban RPC. Signing controls run locally (<code>npm run dashboard</code>) so approver ML-DSA keys never leave the operator's machine.</div>
-
-  <section class="signers rw" aria-label="Signing approvers">
-    <span class="label">Sign as</span>
-    <div id="signer-list" class="chips"></div>
-    <label class="inline">scheme
-      <select id="scheme">
-        <option value="both">ML-DSA + Ed25519</option>
-        <option value="pq">ML-DSA only</option>
-        <option value="ed">Ed25519 only</option>
-      </select>
-    </label>
-    <span class="hint" id="policy-hint"></span>
-  </section>
-
   <main>
-    <section class="tiles" id="tiles"></section>
-
-    <div class="grid">
-      <div class="col">
-        <section class="panel">
-          <div class="panel-head">
-            <h2>Agents</h2>
-            <button class="btn small rw" id="new-agent-btn">+ Delegate</button>
-          </div>
-          <div id="agents"></div>
-        </section>
-
-        <section class="panel" id="delegate-panel" hidden>
-          <div class="panel-head">
-            <h2 id="delegate-title">Delegate to an agent</h2>
-            <button class="btn small ghost" id="delegate-close">Close</button>
-          </div>
-          <form id="delegate-form" class="form">
-            <div class="row">
-              <label>Agent
-                <select name="agentSel" id="agent-select"></select>
-              </label>
-              <label id="new-agent-label">New agent label
-                <input name="newLabel" placeholder="research-bot" />
-              </label>
-              <label>Policy label
-                <input name="label" placeholder="research-bot" required />
-              </label>
-            </div>
-            <div class="row">
-              <label>Max per tx (XLM)<input name="maxPerTx" inputmode="decimal" value="2" required /></label>
-              <label>Daily cap<input name="daily" inputmode="decimal" value="10" required /></label>
-              <label>Total cap<input name="total" inputmode="decimal" value="50" required /></label>
-              <label>Payments / day<input name="maxTxs" inputmode="numeric" value="50" /></label>
-            </div>
-            <div class="row">
-              <label class="grow">Recipient whitelist (comma-separated G…/C…)
-                <input name="recipients" class="mono" placeholder="GCOWS…" />
-              </label>
-              <label class="check"><input type="checkbox" name="anyRecipient" /> any recipient</label>
-            </div>
-            <div class="row">
-              <fieldset class="kinds">
-                <legend>Payment types</legend>
-                <label class="check"><input type="checkbox" name="kinds" value="transfer" checked /> transfer</label>
-                <label class="check"><input type="checkbox" name="kinds" value="x402" checked /> x402</label>
-                <label class="check"><input type="checkbox" name="kinds" value="mpp-charge" checked /> MPP charge</label>
-                <label class="check"><input type="checkbox" name="kinds" value="mpp-session" checked /> MPP session</label>
-              </fieldset>
-              <label>Expires in<input name="expires" value="7d" placeholder="7d, 12h, empty = never" /></label>
-            </div>
-            <div class="form-foot">
-              <span class="hint">Needs the delegate quorum. The policy hash is stored on-chain as proof of the delegation.</span>
-              <button class="btn primary" type="submit" id="delegate-submit">Sign &amp; delegate</button>
-            </div>
-          </form>
-        </section>
-
-        <section class="panel">
-          <div class="panel-head">
-            <h2>Activity</h2>
-            <div class="seg" id="filter">
-              <button data-f="all" class="on">All</button>
-              <button data-f="human">Human</button>
-              <button data-f="agent">Agent</button>
-              <button data-f="anyone">Guardians / anyone</button>
-            </div>
-          </div>
-          <ol id="timeline" class="timeline"></ol>
-        </section>
+    <section class="hero">
+      <div class="eyebrow"><span class="pulse-dot"></span>Live on Stellar testnet · Protocol 30 ML-DSA</div>
+      <h1>Give AI agents a budget,<br /><span>not your keys.</span></h1>
+      <p class="lede">Grypt is a quantum-resistant Soroban smart account. Humans approve with ML-DSA keys; agents get a narrow, revocable spending policy, and pay over plain transfers, x402 and MPP. Every action lands on-chain.</p>
+      <div class="cta">
+        <a class="btn dark lg" href="/app/">Open the live dashboard</a>
+        <a class="btn light lg" href="https://github.com/TeevincsCrypt/grypt" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" class="gh"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
+          View source
+        </a>
       </div>
+      <dl class="stats" id="stats">
+        <div><dt>Account balance</dt><dd data-k="balance">—</dd></div>
+        <div><dt>On-chain receipts</dt><dd data-k="receipts">—</dd></div>
+        <div><dt>Delegated agents</dt><dd data-k="agents">—</dd></div>
+        <div><dt>Audit events</dt><dd data-k="events">—</dd></div>
+      </dl>
+    </section>
 
-      <div class="col side">
-        <section class="panel">
-          <h2>Signature policy</h2>
-          <div id="policy"></div>
-          <h3>Approvers</h3>
-          <ul id="approvers" class="list"></ul>
-        </section>
-
-        <section class="panel">
-          <h2>Account limits</h2>
-          <div id="limits"></div>
-          <form id="limit-form" class="form compact rw">
-            <div class="row">
-              <label>Per tx<input name="perTx" inputmode="decimal" placeholder="50" /></label>
-              <label>Per window<input name="perWindow" inputmode="decimal" placeholder="100" /></label>
-              <label>Window<input name="window" value="1d" /></label>
-            </div>
-            <div class="form-foot">
-              <button class="btn small ghost" type="button" id="limit-clear">Clear</button>
-              <button class="btn small primary" type="submit">Set limit</button>
-            </div>
-          </form>
-          <form id="velocity-form" class="form compact rw">
-            <div class="row">
-              <label>Max payments<input name="maxTxs" inputmode="numeric" placeholder="30" /></label>
-              <label>Window<input name="window" value="1h" /></label>
-            </div>
-            <div class="form-foot">
-              <button class="btn small ghost" type="button" id="velocity-clear">Clear</button>
-              <button class="btn small primary" type="submit">Set velocity</button>
-            </div>
-          </form>
-        </section>
-
-        <section class="panel">
-          <h2>Policy dry-run</h2>
-          <form id="canpay-form" class="form compact">
-            <div class="row">
-              <label>Agent<select name="agent" id="canpay-agent"></select></label>
-              <label>Kind
-                <select name="kind"><option>x402</option><option>transfer</option><option>mpp-charge</option><option>mpp-session</option></select>
-              </label>
-            </div>
-            <div class="row">
-              <label class="grow">To<input name="to" class="mono" placeholder="G…" required /></label>
-              <label>Amount<input name="amount" inputmode="decimal" value="1" required /></label>
-            </div>
-            <div class="form-foot">
-              <span id="canpay-out" class="hint"></span>
-              <button class="btn small" type="submit">Check</button>
-            </div>
-          </form>
-        </section>
-
-        <section class="panel">
-          <h2>Post-quantum recovery</h2>
-          <div id="recovery"></div>
-          <div class="form-foot wrap rw">
-            <button class="btn small" id="rec-initiate">Guardians: initiate</button>
-            <button class="btn small ghost" id="rec-cancel">Cancel (1 approver)</button>
-            <button class="btn small" id="rec-finalize">Finalize</button>
-          </div>
-        </section>
+    <section class="frame-wrap">
+      <div class="frame">
+        <img src="/assets/app-board.jpg" alt="Grypt control plane: on-chain payment receipts grouped by protocol" width="1440" height="900" />
       </div>
-    </div>
+    </section>
+
+    <section class="strip" aria-label="Built with">
+      <span>Soroban custom account</span><i></i><span>ML-DSA-44 · 65 · 87</span><i></i><span>Ed25519 hybrid</span><i></i><span>x402</span><i></i><span>MPP charge &amp; session</span><i></i><span>CAP-71 delegated auth</span>
+    </section>
+
+    <section class="section" id="how">
+      <div class="sec-head">
+        <p class="kicker">How it works</p>
+        <h2>Create, delegate, spend. Revoke in one signature.</h2>
+      </div>
+      <div class="board">
+        <div class="col">
+          <div class="col-h"><span class="dot" style="background:#3b82f6"></span>Create<span class="n">01</span></div>
+          <article class="card">
+            <div class="card-top"><span class="av" style="background:#e8f0ff;color:#2563eb">H</span><b>Smart account</b></div>
+            <p class="amt"><em>2-of-3</em> ML-DSA approvers</p>
+            <hr />
+            <p>Deploy a Grypt account with any mix of ML-DSA-44/65/87 and Ed25519 keys, per-action thresholds and guardians for post-quantum recovery.</p>
+            <code>npx grypt keys init &amp;&amp; npx grypt init</code>
+          </article>
+        </div>
+        <div class="col">
+          <div class="col-h"><span class="dot" style="background:#a855f7"></span>Delegate<span class="n">02</span></div>
+          <article class="card">
+            <div class="card-top"><span class="av" style="background:#f2ebff;color:#7c3aed">R</span><b>research-bot</b><span class="pill ok">active</span></div>
+            <p class="amt"><em>2 XLM</em> / tx · 25 / day · 100 total</p>
+            <div class="mini"><i style="width:28%"></i></div>
+            <hr />
+            <p>Approvers sign a policy: caps, expiry, recipient whitelist, assets and payment types. Its hash is stored on-chain as proof.</p>
+            <code>npx grypt agent grant research-bot --max-per-tx 2 --daily 25 --total 100</code>
+          </article>
+        </div>
+        <div class="col">
+          <div class="col-h"><span class="dot" style="background:#22c55e"></span>Spend<span class="n">03</span></div>
+          <article class="card">
+            <div class="card-top"><span class="av" style="background:#e8f7ee;color:#15803d">$</span><b>Paid API call</b><span class="pill">x402</span></div>
+            <p class="amt"><em>0.25 XLM</em> → merchant</p>
+            <hr />
+            <p>The agent signs alone. The account checks every rule in <code class="inline">__check_auth</code>, settles and writes a receipt. Over budget? A typed denial, before any funds move.</p>
+            <code>npm run agent -- --task "get the forecast"</code>
+          </article>
+          <div class="drop">Revoke</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="sec-head">
+        <p class="kicker">What's inside</p>
+        <h2>A real account, not a demo wallet.</h2>
+      </div>
+      <div class="features">
+        <article><span class="ic" style="--c:#3b3ff5">◆</span><h3>Post-quantum approvers</h3><p>ML-DSA signatures verified on-chain through Protocol 30 host functions (CAP-87), alone or hybrid with Ed25519, with a configurable policy per action class.</p></article>
+        <article><span class="ic" style="--c:#a855f7">▲</span><h3>Policy-bound agents</h3><p>Per-tx, daily and lifetime caps, payment-count limits, expiry, recipient whitelists, allowed assets and payment types. Modify or revoke instantly.</p></article>
+        <article><span class="ic" style="--c:#22c55e">●</span><h3>Agentic payments</h3><p>Real settlement over transfer, x402 (exact scheme), MPP charge and MPP session vouchers, with a receipt for every payment.</p></article>
+        <article><span class="ic" style="--c:#ef4444">■</span><h3>Emergency controls</h3><p>Any single approver can freeze the account or revoke an agent. Account-wide spending limits and velocity controls cap the blast radius.</p></article>
+        <article><span class="ic" style="--c:#f59e0b">✦</span><h3>PQ recovery</h3><p>Guardians holding only ML-DSA keys can rotate the approver set behind a timelock that any approver can cancel.</p></article>
+        <article><span class="ic" style="--c:#0e7490">≡</span><h3>Full audit trail</h3><p>Every grant, payment, policy change, freeze and recovery step emits an event. History is rebuilt from chain data, human vs agent labelled.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="protocols">
+      <div class="sec-head">
+        <p class="kicker">Live receipts</p>
+        <h2>Agents paying for APIs on testnet, right now.</h2>
+        <p class="sub">Read straight from the account's events. Each card is a receipt the contract wrote after checking the agent's policy.</p>
+      </div>
+      <div class="board live" id="live-board">
+        <div class="col"><div class="col-h"><span class="dot" style="background:#3b82f6"></span>x402<span class="total" data-total="x402">—</span></div><div class="cards" data-kind="x402"></div></div>
+        <div class="col"><div class="col-h"><span class="dot" style="background:#a855f7"></span>MPP charge<span class="total" data-total="mpp-charge">—</span></div><div class="cards" data-kind="mpp-charge"></div></div>
+        <div class="col"><div class="col-h"><span class="dot" style="background:#22c55e"></span>MPP session<span class="total" data-total="mpp-session">—</span></div><div class="cards" data-kind="mpp-session"></div></div>
+      </div>
+    </section>
+
+    <section class="section split">
+      <div>
+        <p class="kicker">Developer experience</p>
+        <h2>One SDK for the account, the agent and the merchant.</h2>
+        <p class="sub">Modular Rust contract with 51 tests, a JS SDK, a CLI, an LLM agent with a rules fallback and a reference paywall that speaks x402 and MPP.</p>
+        <ul class="ticks">
+          <li><code class="inline">GryptPayer</code> handles 402 challenges for the agent</li>
+          <li><code class="inline">PaymentGate</code> verifies and settles for the merchant</li>
+          <li><code class="inline">can_pay</code> dry-runs any payment against the policy</li>
+        </ul>
+      </div>
+      <pre class="code"><span class="c">// agent side: pay within its delegated policy</span>
+<span class="k">import</span> { GryptPayer } <span class="k">from</span> <span class="s">'./sdk/index.js'</span>;
+
+<span class="k">const</span> payer = <span class="k">new</span> GryptPayer({ client, agent });
+<span class="k">const</span> res = <span class="k">await</span> payer.fetch(<span class="s">'https://api.example/forecast'</span>);
+<span class="c">// 402 → signs an x402 / MPP payment → retries → 200</span>
+console.log(res.status, res.payment.protocol); <span class="c">// 200 'x402'</span></pre>
+    </section>
+
+    <section class="section" id="testnet">
+      <div class="sec-head">
+        <p class="kicker">Verify it yourself</p>
+        <h2>Testnet deployment</h2>
+      </div>
+      <div class="ids">
+        <div><span>Grypt account</span><a class="mono" href="https://stellar.expert/explorer/testnet/contract/CASBK7VRJRHI5ESUUREHPOBKTOAFMFMNLI2BOWG4VI3GA2U5P7PUAGPZ" target="_blank" rel="noopener">CASBK7VRJRHI5ESUUREHPOBKTOAFMFMNLI2BOWG4VI3GA2U5P7PUAGPZ</a></div>
+        <div><span>WASM hash</span><code class="mono">28a6803258daa6f184c87c9390071ee380814e4bbdefb0c4a937297c70df4744</code></div>
+        <div><span>Asset (XLM SAC)</span><code class="mono">CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC</code></div>
+        <div><span>Agent: research-bot</span><a class="mono" href="https://stellar.expert/explorer/testnet/account/GBJP7GJ4LWA7JPD7PQYZ7GTNDDMYCQOOBINOWIEGPQ3A7OCMOLOVLJ3D" target="_blank" rel="noopener">GBJP7GJ4LWA7JPD7PQYZ7GTNDDMYCQOOBINOWIEGPQ3A7OCMOLOVLJ3D</a></div>
+        <div><span>Merchant</span><a class="mono" href="https://stellar.expert/explorer/testnet/account/GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU" target="_blank" rel="noopener">GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU</a></div>
+      </div>
+    </section>
+
+    <section class="final">
+      <h2>See every rule, every payment, every signer.</h2>
+      <p>The dashboard reads the live testnet account. Run it locally to sign with your own ML-DSA keys.</p>
+      <div class="cta">
+        <a class="btn light lg" href="/app/">Open dashboard</a>
+        <a class="btn ghost lg" href="https://github.com/TeevincsCrypt/grypt#quick-start" target="_blank" rel="noopener">Quick start</a>
+      </div>
+    </section>
   </main>
 
-  <div id="toasts" class="toasts" aria-live="polite"></div>
-  <script type="module" src="/app.js"></script>
+  <footer class="foot">
+    <span>grypt · quantum-resistant agent accounts on Stellar</span>
+    <span>Built for Stellar Hacks: Full Orbit · Apache-2.0</span>
+  </footer>
+
+  <script type="module" src="/landing.js"></script>
 </body>
 </html>

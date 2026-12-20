@@ -336,7 +336,7 @@ Signing flags: `-a/--approvers approver-1,approver-3` picks the signers; `--sign
 ### Dashboard
 
 ```bash
-npm run dashboard        # prints http://127.0.0.1:4020/?token=…
+npm run dashboard        # prints http://127.0.0.1:4020/app/?token=…
 ```
 
 The server binds to loopback and signs with the local keystore, so approver keys never reach the browser or the network. Every API call needs a per-launch token. From the UI you can choose which approvers and schemes sign; delegate to a new or existing agent; modify, pause, resume or revoke agents; set account limits and velocity; dry-run payments; freeze and unfreeze; drive the guardian recovery flow; and filter the activity feed by human, agent or guardian/anyone.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Grypt control plane: a local web dashboard over the SDK.
 //
-//   npm run dashboard            # http://127.0.0.1:4020/?token=…
+//   npm run dashboard            # http://127.0.0.1:4020/app/?token=…
 //
 // Approver ML-DSA/Ed25519 keys never leave this machine: the server signs
 // with the local keystore and only the signed transaction goes to the RPC.
@@ -143,7 +143,7 @@ const short = (a) => (String(a).length > 12 ? `${String(a).slice(0, 5)}…${Stri
 // HTTP
 // ---------------------------------------------------------------------------
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon' };
 
 function send(res, status, body, type = 'application/json') {
   res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
@@ -180,9 +180,14 @@ const server = http.createServer(async (req, res) => {
       }
       return send(res, 404, { error: 'unknown endpoint' });
     }
-    const file = url.pathname === '/' ? 'index.html' : path.normalize(url.pathname).replace(/^[/\\]+/, '');
-    const full = path.join(publicDir, file);
-    if (!full.startsWith(publicDir) || !fs.existsSync(full)) return send(res, 404, 'not found', 'text/plain');
+    if (url.pathname === '/app') {
+      res.writeHead(302, { location: `/app/${url.search}` });
+      return res.end();
+    }
+    let full = path.join(publicDir, path.normalize(decodeURIComponent(url.pathname)).replace(/^[/\\]+/, ''));
+    if (!full.startsWith(publicDir)) return send(res, 404, 'not found', 'text/plain');
+    if (fs.existsSync(full) && fs.statSync(full).isDirectory()) full = path.join(full, 'index.html');
+    if (!fs.existsSync(full)) return send(res, 404, 'not found', 'text/plain');
     return send(res, 200, fs.readFileSync(full), MIME[path.extname(full)] ?? 'application/octet-stream');
   } catch (e) {
     const code = e instanceof GryptError ? 422 : 500;
@@ -193,5 +198,5 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(port, host, () => {
   console.log(`[dashboard] Grypt control plane (${network})`);
-  console.log(readOnly ? `[dashboard] read-only view on http://${host}:${port}/` : `[dashboard] open http://${host}:${port}/?token=${token}`);
+  console.log(readOnly ? `[dashboard] read-only view on http://${host}:${port}/app/` : `[dashboard] open http://${host}:${port}/app/?token=${token}`);
 });

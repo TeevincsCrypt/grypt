@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grypt · Control plane</title>
+  <meta name="description" content="Grypt control plane: delegate limited, rule-based spending power to AI agents from a quantum-resistant Soroban smart account." />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app/app.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-agents" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></symbol>
+    <symbol id="i-pay" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+    <symbol id="i-controls" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-recovery" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 8v4l3 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="10" rx="2"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  </svg>
+
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="/" title="Grypt home">
+        <span class="brand-mark"><svg><use href="#i-logo"/></svg></span>grypt
+      </a>
+
+      <div class="acct">
+        <span class="acct-ico"><svg class="i"><use href="#i-key"/></svg></span>
+        <div>
+          <div class="acct-k" id="acct-net">Smart account</div>
+          <div class="acct-v" id="acct-id">loading…</div>
+        </div>
+        <a id="acct-link" target="_blank" rel="noopener" title="Open in explorer"><svg class="i"><use href="#i-ext"/></svg></a>
+      </div>
+
+      <nav class="nav" id="nav">
+        <a href="#agents" data-v="agents"><span class="dotico" style="color:#a855f7"></span>Agents<span class="count" id="n-agents"></span></a>
+        <a href="#payments" data-v="payments"><span class="dotico" style="color:#22c55e;border-radius:50%"></span>Payments<span class="count" id="n-payments"></span></a>
+        <a href="#activity" data-v="activity"><span class="dotico" style="color:#3b82f6"></span>Activity<span class="count" id="n-activity"></span></a>
+        <a href="#controls" data-v="controls"><span class="dotico" style="color:#f59e0b;transform:rotate(45deg) scale(.85)"></span>Controls</a>
+        <a href="#recovery" data-v="recovery"><span class="dotico" style="color:#ec4899;border-radius:50%"></span>Recovery<span class="count" id="n-recovery"></span></a>
+      </nav>
+
+      <div class="sep hide-sm"></div>
+
+      <div class="hide-sm">
+        <div class="sec-h"><svg class="i"><use href="#i-chev"/></svg>Agents</div>
+        <div class="side-list" id="side-agents"></div>
+      </div>
+
+      <div class="rw hide-sm">
+        <div class="sec-h"><svg class="i"><use href="#i-chev"/></svg>Signing as</div>
+        <div class="side-list" id="signer-list"></div>
+        <select id="scheme" title="Which keys each approver signs with">
+          <option value="both">Sign with ML-DSA + Ed25519</option>
+          <option value="pq">Sign with ML-DSA only</option>
+          <option value="ed">Sign with Ed25519 only</option>
+        </select>
+      </div>
+
+      <div class="side-foot">
+        <button class="freeze rw" id="freeze-btn"><svg class="i"><use href="#i-snow"/></svg>Emergency freeze</button>
+        <button class="freeze unf rw" id="unfreeze-btn" hidden><svg class="i"><use href="#i-snow"/></svg>Unfreeze account</button>
+        <p class="side-note" id="side-note"></p>
+      </div>
+    </aside>
+
+    <main class="ws">
+      <header class="ws-head">
+        <div class="row between">
+          <div class="row">
+            <h1 class="title" id="title">Agents</h1>
+            <div class="stats" id="stats"></div>
+          </div>
+          <div class="row">
+            <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="Search" autocomplete="off" /></label>
+            <button class="btn primary rw" id="new-btn"><svg class="i"><use href="#i-plus"/></svg>New delegation</button>
+          </div>
+        </div>
+        <div class="row" id="toolbar">
+          <label class="pillsel" id="tb-filter"><svg class="i"><use href="#i-filter"/></svg>Filter:
+            <select id="filter"></select>
+          </label>
+          <label class="pillsel" id="tb-sort"><svg class="i"><use href="#i-sort"/></svg>Sort:
+            <select id="sort">
+              <option value="recent">Recent</option>
+              <option value="spend">Spend</option>
+              <option value="name">Name</option>
+            </select>
+          </label>
+          <label class="pillsel" id="tb-group"><svg class="i"><use href="#i-group"/></svg>Group by:
+            <select id="group"></select>
+          </label>
+        </div>
+      </header>
+      <div id="banners"></div>
+      <div class="ws-body" id="body"><div class="skeleton">Loading account from Soroban RPC…</div></div>
+    </main>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-h" id="drawer-h"></div>
+    <div class="drawer-b" id="drawer-b"></div>
+  </aside>
+
+  <template id="tpl-delegate">
+    <form class="form" id="delegate-form">
+      <div class="fr">
+        <label>Agent
+          <select name="agentSel" id="agent-select"></select>
+        </label>
+        <label id="new-agent-label"><span>New agent label</span>
+          <input name="newLabel" placeholder="research-bot" />
+        </label>
+      </div>
+      <div class="fr">
+        <label class="grow">Policy label<input name="label" placeholder="research-bot" required /></label>
+        <label>Expires in<input name="expires" value="7d" placeholder="7d · 12h · empty = never" /></label>
+      </div>
+      <div class="fr">
+        <label>Max per tx (XLM)<input name="maxPerTx" inputmode="decimal" value="2" required /></label>
+        <label>Daily cap<input name="daily" inputmode="decimal" value="10" required /></label>
+      </div>
+      <div class="fr">
+        <label>Total cap<input name="total" inputmode="decimal" value="50" required /></label>
+        <label>Payments / day<input name="maxTxs" inputmode="numeric" value="50" /></label>
+      </div>
+      <label>Recipient whitelist (comma-separated G… / C…)
+        <input name="recipients" class="mono" placeholder="GCOWS…" />
+      </label>
+      <label class="chk"><input type="checkbox" name="anyRecipient" /> Allow any recipient</label>
+      <div>
+        <div class="hint" style="margin-bottom:6px">Payment types</div>
+        <div class="kinds">
+          <label class="chk"><input type="checkbox" name="kinds" value="transfer" checked /> transfer</label>
+          <label class="chk"><input type="checkbox" name="kinds" value="x402" checked /> x402</label>
+          <label class="chk"><input type="checkbox" name="kinds" value="mpp-charge" checked /> MPP charge</label>
+          <label class="chk"><input type="checkbox" name="kinds" value="mpp-session" checked /> MPP session</label>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="hint">Needs the delegate quorum. The policy hash is stored on-chain as proof of the delegation.</span>
+        <button class="btn solid" type="submit" id="delegate-submit">Sign &amp; delegate</button>
+      </div>
+    </form>
+  </template>
+
+  <div class="menu" id="menu" hidden></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script type="module" src="/app/app.js"></script>
+</body>
+</html>

@@ -8,7 +8,7 @@
 
 import fs from 'node:fs';
 import { Command, Option } from 'commander';
-import { Keypair, StrKey } from '@stellar/stellar-sdk';
+import { Keypair } from '@stellar/stellar-sdk';
 import {
   Approver,
   Guardian,
@@ -30,11 +30,16 @@ import {
   KIND_NAMES,
   parseKinds,
   kindsToNames,
-  SIG_MODE,
   SIG_MODE_NAMES,
   AGENT_STATUS,
   GryptError,
   DEFAULT_WASM,
+  signingFor,
+  resolveAgent,
+  transferIn,
+  syncApproverIds,
+  initiateRecovery,
+  finalizeRecovery,
 } from '../sdk/index.js';
 
 const color = process.stdout.isTTY && !process.env.NO_COLOR;
@@ -69,11 +74,7 @@ const approverOptions = (cmd) =>
     .option('-a, --approvers <labels>', 'approvers who sign (comma-separated labels or ids; default: all)')
     .addOption(new Option('--sign <schemes>', 'schemes each approver signs with').choices(['both', 'pq', 'ed']).default('both'));
 
-const signing = (k, opts, fallbackAll = true) => ({
-  source: k.keystore.operatorKeypair(),
-  approvers: opts.approvers ? k.keystore.selectApprovers(opts.approvers) : fallbackAll ? k.keystore.approvers : [k.keystore.approvers[0]],
-  use: { pq: opts.sign !== 'ed', ed: opts.sign !== 'pq' },
-});
+const signing = (k, opts, fallbackAll = true) => signingFor(k, { approvers: opts.approvers, sign: opts.sign }, fallbackAll);
 
 function done(label, res, k, tag = HUMAN) {
   if (program.opts().json) return console.log(JSON.stringify({ label, ...res }, jsonBig, 2));
@@ -81,25 +82,6 @@ function done(label, res, k, tag = HUMAN) {
   console.log(c.dim(`   tx ${res.hash}  (ledger ${res.ledger})`));
   console.log(c.dim(`   ${res.explorer}`));
   recordTx(label, res.hash, k.network);
-}
-
-function resolveAgent(k, selector) {
-  if (StrKey.isValidEd25519PublicKey(selector) || StrKey.isValidContract(selector)) return selector;
-  return k.keystore.agentKeypair(selector).publicKey();
-}
-
-async function syncApproverIds(k) {
-  const onchain = await k.client.read('get_approvers');
-  for (const a of k.keystore.approvers) {
-    const match = onchain.find(
-      (o) =>
-        (a.pq && o.pq_key_id && Buffer.from(o.pq_key_id).toString('hex') === a.pq.keyId) ||
-        (!a.pq && a.ed && o.ed25519 && Buffer.from(o.ed25519).equals(a.ed.rawPublicKey())),
-    );
-    a.id = match ? match.id : null;
-  }
-  k.keystore.approvers = k.keystore.approvers.filter((a) => a.id != null);
-  k.keystore.save();
 }
 
 // ---------------------------------------------------------------------------
@@ -222,18 +204,6 @@ program
       recordTx(`fund account ${o.fund} XLM`, res.hash, k.network);
     }
   });
-
-async function transferIn(chain, from, to, amount) {
-  const { Contract, nativeToScVal } = await import('@stellar/stellar-sdk');
-  const op = new Contract(chain.nativeToken).call(
-    'transfer',
-    nativeToScVal(from.publicKey(), { type: 'address' }),
-    nativeToScVal(to, { type: 'address' }),
-    nativeToScVal(amount, { type: 'i128' }),
-  );
-  const tx = await chain.build(from.publicKey(), op);
-  return chain.prepareAndSend(tx, from, 'fund');
-}
 
 program
   .command('fund <xlm>')
@@ -538,20 +508,13 @@ recovery
   .option('--guardians <labels>', 'guardians who sign (default: all)')
   .action(async (o) => {
     const k = ctx();
-    const ks = k.keystore;
-    const fresh = Array.from({ length: Number(o.approvers) }, (_, i) =>
-      Approver.generate({ label: `recovered-${i + 1}`, level: Number(o.level), ed: true }),
-    );
-    const n = fresh.length;
-    const request = {
-      approvers: fresh.map((a) => a.toInput()),
-      policy: { admin_mode: SIG_MODE.Hybrid, admin_threshold: Math.min(2, n), delegate_threshold: Math.min(2, n), spend_mode: SIG_MODE.Either, spend_threshold: 1 },
-      revoke_agents: !o.keepAgents,
-    };
-    const chosen = o.guardians ? o.guardians.split(',').map((l) => ks.guardians.findIndex((g) => g.label === l.trim())) : ks.guardians.map((_, i) => i);
-    const res = await k.client.initiateRecovery(request, chosen.map((i) => ks.guardians[i]), { source: ks.operatorKeypair(), indices: chosen });
-    fs.writeFileSync(ks.file.replace(/keystore\.json$/, 'pending-recovery.json'), JSON.stringify(fresh.map((a) => a.toJSON()), null, 2), { mode: 0o600 });
-    done(`recovery initiated by guardians ${chosen.join(',')} — executable at ${new Date(Number(res.result.executable_at) * 1000).toISOString()}`, res, k, c.yellow('[GUARDIANS]'));
+    const res = await initiateRecovery(k, {
+      count: o.approvers,
+      level: o.level,
+      keepAgents: !!o.keepAgents,
+      guardians: o.guardians ? o.guardians.split(',') : undefined,
+    });
+    done(`recovery initiated by guardians ${res.guardians.join(',')} — executable at ${new Date(Number(res.result.executable_at) * 1000).toISOString()}`, res, k, c.yellow('[GUARDIANS]'));
   });
 
 approverOptions(recovery.command('cancel').description('cancel a pending recovery (any single approver)')).action(async (o) => {
@@ -564,14 +527,7 @@ recovery
   .description('complete a recovery after its timelock (anyone)')
   .action(async () => {
     const k = ctx();
-    const ks = k.keystore;
-    const res = await k.client.finalizeRecovery({ source: ks.operatorKeypair() });
-    const pendingFile = ks.file.replace(/keystore\.json$/, 'pending-recovery.json');
-    if (fs.existsSync(pendingFile)) {
-      ks.approvers = JSON.parse(fs.readFileSync(pendingFile, 'utf8')).map((a) => new Approver(a));
-      fs.unlinkSync(pendingFile);
-      await syncApproverIds(k);
-    }
+    const res = await finalizeRecovery(k);
     done('recovery finalized — new approvers installed', res, k, c.yellow('[ANYONE]'));
   });
 

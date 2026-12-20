@@ -25,7 +25,11 @@ export function raiseFrom(text, context) {
   const code = contractErrorCode(text);
   if (code !== null) throw new GryptError(code, context);
   const first = String(text).split('\n').find((l) => l.trim()) ?? String(text);
-  throw new Error(`${context ? context + ': ' : ''}${first.slice(0, 400)}`);
+  // The host reports any failed __check_auth as a generic auth error.
+  const hint = /Error\(Auth, InvalidAction\)/.test(String(text))
+    ? ' — account authorization refused (not enough approver weight for this operation class, wrong signature scheme for the policy, or a frozen/limited account)'
+    : '';
+  throw new Error(`${context ? context + ': ' : ''}${first.slice(0, 400)}${hint}`);
 }
 
 export function describeCode(code) {

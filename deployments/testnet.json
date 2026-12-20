@@ -63,7 +63,17 @@
       "label": "update agent research-bot → v2",
       "hash": "655c63efa08f2a378beaa1e9c9e7480552567ecb6ee9305715090980e17f1904",
       "at": "2026-12-20T09:44:51.848Z"
+    },
+    {
+      "label": "paused GBJP7…LJ3D",
+      "hash": "240c0b2ffda2e29f42265a4996ca5abdef4abf82bcacec54309199ce7ea5c6bb",
+      "at": "2026-12-20T09:50:22.386Z"
+    },
+    {
+      "label": "resumed GBJP7…LJ3D",
+      "hash": "1d7baa51dd24aad1321590d1c78410ac1d90002eea0be6f82c8e9e9a671380dd",
+      "at": "2026-12-20T09:50:27.062Z"
     }
   ],
-  "updatedAt": "2026-12-20T09:44:51.848Z"
+  "updatedAt": "2026-12-20T09:50:27.062Z"
 }

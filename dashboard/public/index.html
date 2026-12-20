@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grypt — control plane</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23131a2a'/><path d='M16 6l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z' fill='none' stroke='%237aa2ff' stroke-width='2.4'/></svg>" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 4l10 5v7c0 6-4.2 10.6-10 12-5.8-1.4-10-6-10-12V9z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11.5 16.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <div class="brand-name">Grypt</div>
+        <div class="brand-sub">quantum-resistant smart account</div>
+      </div>
+    </div>
+    <div class="account">
+      <span class="net" id="network">—</span>
+      <a id="contract" class="mono" target="_blank" rel="noopener">loading…</a>
+      <span id="state-pill" class="pill">—</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn danger" id="freeze-btn" title="Single approver, either scheme">Emergency freeze</button>
+      <button class="btn" id="unfreeze-btn" hidden>Unfreeze</button>
+    </div>
+  </header>
+
+  <section class="signers" aria-label="Signing approvers">
+    <span class="label">Sign as</span>
+    <div id="signer-list" class="chips"></div>
+    <label class="inline">scheme
+      <select id="scheme">
+        <option value="both">ML-DSA + Ed25519</option>
+        <option value="pq">ML-DSA only</option>
+        <option value="ed">Ed25519 only</option>
+      </select>
+    </label>
+    <span class="hint" id="policy-hint"></span>
+  </section>
+
+  <main>
+    <section class="tiles" id="tiles"></section>
+
+    <div class="grid">
+      <div class="col">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Agents</h2>
+            <button class="btn small" id="new-agent-btn">+ Delegate</button>
+          </div>
+          <div id="agents"></div>
+        </section>
+
+        <section class="panel" id="delegate-panel" hidden>
+          <div class="panel-head">
+            <h2 id="delegate-title">Delegate to an agent</h2>
+            <button class="btn small ghost" id="delegate-close">Close</button>
+          </div>
+          <form id="delegate-form" class="form">
+            <div class="row">
+              <label>Agent
+                <select name="agentSel" id="agent-select"></select>
+              </label>
+              <label id="new-agent-label">New agent label
+                <input name="newLabel" placeholder="research-bot" />
+              </label>
+              <label>Policy label
+                <input name="label" placeholder="research-bot" required />
+              </label>
+            </div>
+            <div class="row">
+              <label>Max per tx (XLM)<input name="maxPerTx" inputmode="decimal" value="2" required /></label>
+              <label>Daily cap<input name="daily" inputmode="decimal" value="10" required /></label>
+              <label>Total cap<input name="total" inputmode="decimal" value="50" required /></label>
+              <label>Payments / day<input name="maxTxs" inputmode="numeric" value="50" /></label>
+            </div>
+            <div class="row">
+              <label class="grow">Recipient whitelist (comma-separated G…/C…)
+                <input name="recipients" class="mono" placeholder="GCOWS…" />
+              </label>
+              <label class="check"><input type="checkbox" name="anyRecipient" /> any recipient</label>
+            </div>
+            <div class="row">
+              <fieldset class="kinds">
+                <legend>Payment types</legend>
+                <label class="check"><input type="checkbox" name="kinds" value="transfer" checked /> transfer</label>
+                <label class="check"><input type="checkbox" name="kinds" value="x402" checked /> x402</label>
+                <label class="check"><input type="checkbox" name="kinds" value="mpp-charge" checked /> MPP charge</label>
+                <label class="check"><input type="checkbox" name="kinds" value="mpp-session" checked /> MPP session</label>
+              </fieldset>
+              <label>Expires in<input name="expires" value="7d" placeholder="7d, 12h, empty = never" /></label>
+            </div>
+            <div class="form-foot">
+              <span class="hint">Needs the delegate quorum. The policy hash is stored on-chain as proof of the delegation.</span>
+              <button class="btn primary" type="submit" id="delegate-submit">Sign &amp; delegate</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Activity</h2>
+            <div class="seg" id="filter">
+              <button data-f="all" class="on">All</button>
+              <button data-f="human">Human</button>
+              <button data-f="agent">Agent</button>
+              <button data-f="anyone">Guardians / anyone</button>
+            </div>
+          </div>
+          <ol id="timeline" class="timeline"></ol>
+        </section>
+      </div>
+
+      <div class="col side">
+        <section class="panel">
+          <h2>Signature policy</h2>
+          <div id="policy"></div>
+          <h3>Approvers</h3>
+          <ul id="approvers" class="list"></ul>
+        </section>
+
+        <section class="panel">
+          <h2>Account limits</h2>
+          <div id="limits"></div>
+          <form id="limit-form" class="form compact">
+            <div class="row">
+              <label>Per tx<input name="perTx" inputmode="decimal" placeholder="50" /></label>
+              <label>Per window<input name="perWindow" inputmode="decimal" placeholder="100" /></label>
+              <label>Window<input name="window" value="1d" /></label>
+            </div>
+            <div class="form-foot">
+              <button class="btn small ghost" type="button" id="limit-clear">Clear</button>
+              <button class="btn small primary" type="submit">Set limit</button>
+            </div>
+          </form>
+          <form id="velocity-form" class="form compact">
+            <div class="row">
+              <label>Max payments<input name="maxTxs" inputmode="numeric" placeholder="30" /></label>
+              <label>Window<input name="window" value="1h" /></label>
+            </div>
+            <div class="form-foot">
+              <button class="btn small ghost" type="button" id="velocity-clear">Clear</button>
+              <button class="btn small primary" type="submit">Set velocity</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <h2>Policy dry-run</h2>
+          <form id="canpay-form" class="form compact">
+            <div class="row">
+              <label>Agent<select name="agent" id="canpay-agent"></select></label>
+              <label>Kind
+                <select name="kind"><option>x402</option><option>transfer</option><option>mpp-charge</option><option>mpp-session</option></select>
+              </label>
+            </div>
+            <div class="row">
+              <label class="grow">To<input name="to" class="mono" placeholder="G…" required /></label>
+              <label>Amount<input name="amount" inputmode="decimal" value="1" required /></label>
+            </div>
+            <div class="form-foot">
+              <span id="canpay-out" class="hint"></span>
+              <button class="btn small" type="submit">Check</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <h2>Post-quantum recovery</h2>
+          <div id="recovery"></div>
+          <div class="form-foot wrap">
+            <button class="btn small" id="rec-initiate">Guardians: initiate</button>
+            <button class="btn small ghost" id="rec-cancel">Cancel (1 approver)</button>
+            <button class="btn small" id="rec-finalize">Finalize</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

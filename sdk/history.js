@@ -165,4 +165,10 @@ function describe(e, auth, agentLabel) {
 }
 
 export const short = (a) => (typeof a === 'string' && a.length > 12 ? `${a.slice(0, 5)}…${a.slice(-4)}` : String(a));
-export const jsonBig = (_k, v) => (typeof v === 'bigint' ? v.toString() : Buffer.isBuffer(v) || v instanceof Uint8Array ? Buffer.from(v).toString('hex') : v);
+/** JSON.stringify replacer: bigint → string, bytes → hex (reads the raw value, before Buffer#toJSON). */
+export function jsonBig(key, v) {
+  const raw = this && typeof this === 'object' ? this[key] : v;
+  if (typeof raw === 'bigint') return raw.toString();
+  if (raw instanceof Uint8Array) return Buffer.from(raw).toString('hex');
+  return v;
+}

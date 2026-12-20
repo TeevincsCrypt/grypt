@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{background:#888;font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;padding:20px;display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+svg.g{display:block}
+.mono{font-family:'JetBrains Mono','DejaVu Sans Mono',monospace}
+
+/* pfp */
+#pfp,#pfp-alt{width:400px;height:400px;display:grid;place-items:center;position:relative;overflow:hidden}
+#pfp{background:radial-gradient(260px 260px at 30% 22%,#3a6be0 0%,transparent 70%),#2354cb}
+#pfp-alt{background:#fff}
+#pfp svg,#pfp-alt svg{width:226px;transform:translate(3px,2px)}
+
+/* header */
+#header{width:1500px;height:500px;position:relative;overflow:hidden;color:#fff;
+ background:radial-gradient(700px 420px at 78% 40%,rgba(35,84,203,.55) 0%,transparent 70%),radial-gradient(600px 400px at 10% 110%,rgba(35,84,203,.35) 0%,transparent 70%),#0b1024}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:50px 50px;
+ -webkit-mask-image:radial-gradient(900px 420px at 70% 45%,#000 20%,transparent 75%)}
+#header .wm{position:absolute;right:-70px;top:-40px;width:760px;opacity:.07}
+#header .copy{position:absolute;left:430px;top:128px;width:640px}
+#header h1{font-size:54px;line-height:1.04;letter-spacing:-.035em;font-weight:800;white-space:nowrap}
+#header h1 span{color:#8fb0ff}
+#header p{margin-top:18px;width:600px;font-size:21px;line-height:1.45;color:#c4cbe4;letter-spacing:-.005em}
+#header .chips{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.chip{font-size:15px;font-weight:600;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#e6eaf8}
+.card{position:absolute;background:#fff;color:#0e0e11;border-radius:18px;box-shadow:0 30px 70px rgba(0,0,0,.45);padding:20px 22px}
+#header .card{left:1118px;top:118px;width:320px}
+.card .top{display:flex;align-items:center;gap:10px}
+.av{width:34px;height:34px;border-radius:10px;background:#edf2fd;color:#2354cb;display:grid;place-items:center;font-weight:800;font-size:15px}
+.card .nm{font-weight:700;font-size:17px;letter-spacing:-.01em}
+.card .sub{font-size:12.5px;color:#6b6a80}
+.pill{margin-left:auto;font-size:12px;font-weight:600;color:#17a34a;background:#e8f7ee;padding:4px 9px;border-radius:999px;display:flex;align-items:center;gap:6px}
+.pill i{width:7px;height:7px;border-radius:50%;background:#17a34a}
+.rows{margin-top:16px;border-top:1px solid #ececf0;padding-top:12px;display:grid;gap:10px}
+.r{display:flex;justify-content:space-between;font-size:14px}
+.r b{font-weight:600}
+.r span{color:#6b6a80}
+.bar{height:7px;background:#eef0f6;border-radius:9px;overflow:hidden;margin-top:-2px}
+.bar i{display:block;height:100%;width:38%;background:#2354cb;border-radius:9px}
+.sig{margin-top:14px;font-size:12px;color:#6b6a80;display:flex;gap:6px;align-items:center}
+.sig b{color:#1d3f9e;background:#edf2fd;padding:3px 7px;border-radius:6px;font-weight:600}
+
+/* banner */
+#banner{width:1600px;height:900px;position:relative;overflow:hidden;color:#0e0e11;
+ background:radial-gradient(1100px 600px at 85% -10%,#c9c6f0 0%,transparent 60%),radial-gradient(800px 500px at 0% 30%,#a7a4dc 0%,transparent 60%),#9e9bd3}
+#banner .logo{position:absolute;left:96px;top:70px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:34px;letter-spacing:-.03em}
+#banner .logo svg{width:58px}
+#banner .eyebrow{position:absolute;left:96px;top:164px;display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.55);padding:9px 16px;border-radius:999px;font-size:19px;font-weight:600;color:#2b2b31}
+#banner .eyebrow i{width:10px;height:10px;border-radius:50%;background:#17a34a;box-shadow:0 0 0 4px rgba(23,163,74,.18)}
+#banner h1{position:absolute;left:94px;top:228px;font-size:84px;line-height:.98;letter-spacing:-.045em;font-weight:800;white-space:nowrap}
+#banner h1 span{color:#2354cb}
+#banner p{position:absolute;left:98px;top:508px;width:670px;font-size:23px;line-height:1.42;color:#2b2b31;letter-spacing:-.01em}
+#banner .chips{position:absolute;left:96px;top:636px;width:620px;display:flex;flex-wrap:wrap;gap:10px}
+#banner .chip{background:rgba(255,255,255,.6);border:0;color:#0e0e11;font-size:17px;padding:9px 15px}
+#banner .url{position:absolute;left:96px;bottom:62px;font-size:22px;font-weight:700;display:flex;gap:28px;color:#0e0e11}
+#banner .url span{color:#3a3950;font-weight:500}
+#banner .shot{position:absolute;left:790px;top:300px;width:1040px;border-radius:22px;overflow:hidden;box-shadow:0 40px 90px rgba(30,25,80,.35);border:8px solid rgba(255,255,255,.45)}
+#banner .shot img{display:block;width:100%}
+</style></head><body>
+
+<div id="pfp"><svg class="g" viewBox="0 0 351.4 235.2"><path fill="#fff" d="M92.0 0.0L349.5 0.0A1.5 1.5 0 0 1 350.9 2.1L326.3 64.3A1.5 1.5 0 0 1 324.9 65.2L117.7 65.2A1.0 1.0 0 0 0 116.8 65.8L76.3 168.3A1.0 1.0 0 0 0 77.2 169.7L215.0 169.7A1.0 1.0 0 0 0 215.9 169.1L222.8 151.6A1.0 1.0 0 0 0 221.9 150.3L136.3 150.3A20.0 20.0 0 0 1 117.7 122.9L132.5 85.7A1.5 1.5 0 0 1 133.9 84.7L316.0 84.7A1.5 1.5 0 0 1 317.4 86.8L267.8 212.4A36.0 36.0 0 0 1 234.3 235.2L35.2 235.2A37.3 37.3 0 0 1 0.5 184.2L66.4 17.4A27.5 27.5 0 0 1 92.0 0.0Z"/></svg></div>
+<div id="pfp-alt"><svg class="g" viewBox="0 0 351.4 235.2"><path fill="#2354cb" d="M92.0 0.0L349.5 0.0A1.5 1.5 0 0 1 350.9 2.1L326.3 64.3A1.5 1.5 0 0 1 324.9 65.2L117.7 65.2A1.0 1.0 0 0 0 116.8 65.8L76.3 168.3A1.0 1.0 0 0 0 77.2 169.7L215.0 169.7A1.0 1.0 0 0 0 215.9 169.1L222.8 151.6A1.0 1.0 0 0 0 221.9 150.3L136.3 150.3A20.0 20.0 0 0 1 117.7 122.9L132.5 85.7A1.5 1.5 0 0 1 133.9 84.7L316.0 84.7A1.5 1.5 0 0 1 317.4 86.8L267.8 212.4A36.0 36.0 0 0 1 234.3 235.2L35.2 235.2A37.3 37.3 0 0 1 0.5 184.2L66.4 17.4A27.5 27.5 0 0 1 92.0 0.0Z"/></svg></div>
+
+<div id="header">
+  <div class="grid"></div>
+  <svg class="g wm" viewBox="0 0 351.4 235.2"><path fill="#fff" d="M92.0 0.0L349.5 0.0A1.5 1.5 0 0 1 350.9 2.1L326.3 64.3A1.5 1.5 0 0 1 324.9 65.2L117.7 65.2A1.0 1.0 0 0 0 116.8 65.8L76.3 168.3A1.0 1.0 0 0 0 77.2 169.7L215.0 169.7A1.0 1.0 0 0 0 215.9 169.1L222.8 151.6A1.0 1.0 0 0 0 221.9 150.3L136.3 150.3A20.0 20.0 0 0 1 117.7 122.9L132.5 85.7A1.5 1.5 0 0 1 133.9 84.7L316.0 84.7A1.5 1.5 0 0 1 317.4 86.8L267.8 212.4A36.0 36.0 0 0 1 234.3 235.2L35.2 235.2A37.3 37.3 0 0 1 0.5 184.2L66.4 17.4A27.5 27.5 0 0 1 92.0 0.0Z"/></svg>
+  <div class="copy">
+    <h1>Give AI agents a budget,<br><span>not your keys.</span></h1>
+    <p>Quantum-resistant smart accounts on Stellar. Agents spend within hard on-chain limits.</p>
+    <div class="chips"><span class="chip">ML-DSA + Ed25519</span><span class="chip">Spend caps</span><span class="chip">x402 · MPP</span><span class="chip">Freeze &amp; revoke</span></div>
+  </div>
+  <div class="card">
+    <div class="top"><div class="av">R</div><div><div class="nm">research-bot</div><div class="sub">delegated agent</div></div><div class="pill"><i></i>active</div></div>
+    <div class="rows">
+      <div class="r"><span>Per payment</span><b>1 XLM</b></div>
+      <div class="r"><span>Daily limit</span><b>3.8 / 10 XLM</b></div>
+      <div class="bar"><i></i></div>
+      <div class="r"><span>Payees</span><b>allowlist · 1</b></div>
+    </div>
+    <div class="sig">Approved by <b>ML-DSA-65</b><b>Ed25519</b></div>
+  </div>
+</div>
+
+<div id="banner">
+  <div class="logo"><svg class="g" viewBox="0 0 351.4 235.2"><path fill="#2354cb" d="M92.0 0.0L349.5 0.0A1.5 1.5 0 0 1 350.9 2.1L326.3 64.3A1.5 1.5 0 0 1 324.9 65.2L117.7 65.2A1.0 1.0 0 0 0 116.8 65.8L76.3 168.3A1.0 1.0 0 0 0 77.2 169.7L215.0 169.7A1.0 1.0 0 0 0 215.9 169.1L222.8 151.6A1.0 1.0 0 0 0 221.9 150.3L136.3 150.3A20.0 20.0 0 0 1 117.7 122.9L132.5 85.7A1.5 1.5 0 0 1 133.9 84.7L316.0 84.7A1.5 1.5 0 0 1 317.4 86.8L267.8 212.4A36.0 36.0 0 0 1 234.3 235.2L35.2 235.2A37.3 37.3 0 0 1 0.5 184.2L66.4 17.4A27.5 27.5 0 0 1 92.0 0.0Z"/></svg>grypt</div>
+  <div class="eyebrow"><i></i>Live on Stellar testnet · mainnet-ready</div>
+  <h1>Give AI agents<br>a budget,<br><span>not your keys.</span></h1>
+  <p>A quantum-resistant Soroban smart account. Agents pay within hard on-chain limits. You approve with post-quantum signatures.</p>
+  <div class="chips"><span class="chip chip2">ML-DSA (Protocol 30)</span><span class="chip">Spend caps</span><span class="chip">x402 &amp; MPP</span><span class="chip">Freeze &amp; revoke</span><span class="chip">PQ recovery</span><span class="chip">On-chain audit trail</span></div>
+  <div class="url">grypt.vercel.app <span>github.com/TeevincsCrypt/grypt</span></div>
+  <div class="shot"><img src="../../dashboard/public/assets/app-board.jpg"></div>
+</div>
+</body></html>

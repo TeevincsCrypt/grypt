@@ -14,7 +14,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { Keypair } from '@stellar/stellar-sdk';
 import {
   loadContext,
   recordTx,
@@ -22,8 +21,6 @@ import {
   toUnits,
   parseDuration,
   parseKinds,
-  fetchEvents,
-  buildTimeline,
   signingFor,
   resolveAgent,
   transferIn,
@@ -32,6 +29,7 @@ import {
   GryptError,
   jsonBig,
 } from '../sdk/index.js';
+import { overview as readOverview, history as readHistory } from './readmodel.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, 'public');
@@ -39,6 +37,8 @@ const port = Number(process.env.DASHBOARD_PORT ?? 4020);
 const host = process.env.DASHBOARD_HOST ?? '127.0.0.1';
 const token = process.env.DASHBOARD_TOKEN ?? crypto.randomBytes(16).toString('hex');
 const network = process.env.GRYPT_NETWORK ?? 'testnet';
+// Read-only mode: no keystore access, no actions, no token (public view).
+const readOnly = /^(1|true|yes)$/i.test(process.env.DASHBOARD_READONLY ?? '');
 
 const ctx = () => loadContext({ network });
 
@@ -48,45 +48,10 @@ const json = (v) => JSON.stringify(v, jsonBig);
 // read models
 // ---------------------------------------------------------------------------
 
-async function overview() {
-  const k = ctx();
-  const [status, balance, limit, usage, velocityUsage] = await Promise.all([
-    k.client.status(),
-    k.client.balance(k.token),
-    k.client.read('get_account_limit', { token: k.token }),
-    k.client.read('get_account_usage', { token: k.token }),
-    k.client.read('get_velocity_usage'),
-  ]);
-  const ks = k.keystore;
-  return {
-    network,
-    explorer: k.chain.net.explorer,
-    contractId: k.client.contractId,
-    token: k.token,
-    balance,
-    ...status,
-    accountLimit: limit,
-    accountUsage: usage,
-    velocityUsage,
-    labels: Object.fromEntries(ks.agents.map((a) => [keyOf(a.secret), a.label])),
-    local: {
-      approvers: ks.approvers.map((a) => ({ id: a.id, label: a.label, pq: a.pq?.level ?? null, ed: !!a.ed })),
-      guardians: ks.guardians.map((g) => g.label),
-      agents: ks.agents.map((a) => ({ label: a.label, address: keyOf(a.secret) })),
-      pendingRecoveryKeys: fs.existsSync(ks.file.replace(/keystore\.json$/, 'pending-recovery.json')),
-    },
-    deployment: { wasmHash: k.deployment?.wasmHash, deployTx: k.deployment?.deployTx, transactions: (k.deployment?.transactions ?? []).slice(-25) },
-  };
-}
-
-const keyOf = (secret) => Keypair.fromSecret(secret).publicKey();
-
 let historyCache = { at: 0, data: null };
 async function history() {
   if (Date.now() - historyCache.at < 8000 && historyCache.data) return historyCache.data;
-  const k = ctx();
-  const events = await fetchEvents(k.client, { startLedger: k.deployment?.startLedger });
-  const data = buildTimeline(events, { agentLabel: (a) => k.keystore.agentLabel(a) }).reverse();
+  const data = await readHistory(ctx(), { readOnly });
   historyCache = { at: Date.now(), data };
   return data;
 }
@@ -198,10 +163,11 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   try {
     if (url.pathname.startsWith('/api/')) {
-      if (req.headers['x-grypt-token'] !== token) return send(res, 401, { error: 'missing or invalid dashboard token' });
-      if (req.method === 'GET' && url.pathname === '/api/overview') return send(res, 200, await overview());
+      if (!readOnly && req.headers['x-grypt-token'] !== token) return send(res, 401, { error: 'missing or invalid dashboard token' });
+      if (req.method === 'GET' && url.pathname === '/api/overview') return send(res, 200, await readOverview(ctx(), { readOnly }));
       if (req.method === 'GET' && url.pathname === '/api/history') return send(res, 200, await history());
       const m = /^\/api\/action\/([\w.]+)$/.exec(url.pathname);
+      if (req.method === 'POST' && readOnly && m?.[1] !== 'agent.canPay') return send(res, 403, { error: 'read-only dashboard: run `npm run dashboard` locally to sign actions' });
       if (req.method === 'POST' && m && actions[m[1]]) {
         const k = ctx();
         const body = await readBody(req);
@@ -227,5 +193,5 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(port, host, () => {
   console.log(`[dashboard] Grypt control plane (${network})`);
-  console.log(`[dashboard] open http://${host}:${port}/?token=${token}`);
+  console.log(readOnly ? `[dashboard] read-only view on http://${host}:${port}/` : `[dashboard] open http://${host}:${port}/?token=${token}`);
 });

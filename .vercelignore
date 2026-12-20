@@ -1,0 +1,9 @@
+# Never upload secrets or build output to Vercel.
+.grypt/
+.env
+.env.*
+!.env.example
+target/
+contracts/
+node_modules/
+*.log

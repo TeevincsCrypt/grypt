@@ -86,7 +86,8 @@ function toast(title, sub = '', kind = '', ms = 7000) {
 
 function render() {
   const s = state;
-  $('#network').textContent = s.network;
+  document.body.classList.toggle('readonly', !!s.readOnly);
+  $('#network').textContent = s.readOnly ? `${s.network} · read-only` : s.network;
   const c = $('#contract');
   c.textContent = s.contractId;
   c.href = `${s.explorer}/contract/${s.contractId}`;
@@ -184,7 +185,7 @@ function renderAgents() {
           <span class="mono" title="sha256 of the policy XDR, stored on-chain">policy ${Buffer2hex(d.policy_hash).slice(0, 12)}…</span>
         </div>
         <div class="meters">${meters}</div>
-        <div class="agent-actions">
+        <div class="agent-actions rw">
           ${st === 'active' ? `<button class="btn small" data-do="pause">Pause</button>` : ''}
           ${st === 'paused' ? `<button class="btn small" data-do="resume">Resume</button>` : ''}
           ${st !== 'revoked' ? `<button class="btn small danger" data-do="revoke">Revoke now</button>` : ''}
@@ -449,7 +450,8 @@ async function refresh() {
     state = await api('/api/overview');
     render();
   } catch (e) {
-    toast('Could not load account', esc(e.message), 'bad');
+    const hint = /token/.test(e.message) ? 'Open the URL printed by `npm run dashboard` (it carries the token).' : esc(e.message);
+    toast('Could not load account', hint, 'bad', 30000);
   }
   try {
     timeline = await api('/api/history');
@@ -459,7 +461,6 @@ async function refresh() {
   }
 }
 
-if (!TOKEN) toast('Missing dashboard token', 'Open the URL printed by `npm run dashboard`.', 'bad', 60000);
 refresh();
 setInterval(refresh, 15000);
 setInterval(() => state && renderRecovery(), 1000);

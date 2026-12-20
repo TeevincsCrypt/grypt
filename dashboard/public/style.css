@@ -154,3 +154,10 @@ fieldset.kinds legend { color: var(--muted); font-size: 12px; padding: 0 4px; }
 .toast.ok { border-left-color: var(--ok); }
 .toast.bad { border-left-color: var(--bad); }
 .toast .t-sub { color: var(--muted); font-size: 12px; margin-top: 3px; word-break: break-all; }
+
+/* read-only (public) mode */
+.ro { display: none; }
+body.readonly .rw { display: none !important; }
+body.readonly .ro { display: block; }
+.ro-banner { margin: 0; padding: 10px 24px; background: rgba(122, 162, 255, .08); border-bottom: 1px solid var(--line); color: #b5c3dd; font-size: 13px; }
+.ro-banner code { font-family: var(--mono); font-size: 12px; color: var(--accent); }

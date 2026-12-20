@@ -40,6 +40,10 @@ Grypt is a Soroban custom account. Humans control it with ML-DSA (FIPS 204) sign
 
 The account has 3 approvers (ML-DSA-44 + Ed25519, ML-DSA-65 + Ed25519, ML-DSA-87) and 2 ML-DSA-44 recovery guardians (2-of-2, 5-minute timelock for the demo). Its policy is: admin operations need 2 PQ signatures, delegation needs 2, and a human spend needs 1 signature of either scheme.
 
+> **About the demo keys.** To make judging easy, all of this account's approver, guardian and agent keys sit in one local keystore on one machine, so a single person can run every role. That is a convenience of the demo setup, not a property of the contract. Grypt verifies each approver's signature independently over the 32-byte Soroban auth payload, so approvers can sign on separate devices, HSMs or in separate organizations, and guardians can be independent third parties. The on-chain contract needs no change for a multi-device deployment.
+
+All on-chain entries of this account (code, instance, approvers, delegations, usage counters, receipts, sessions) have been extended to stay live until about **2027-03-30**: code in steps [`b1233921…`](https://stellar.expert/explorer/testnet/tx/b1233921c51ca0af1fe32bde63ce593c140af8b49790a97db4a50b89827ad614), [`f4ea25ef…`](https://stellar.expert/explorer/testnet/tx/f4ea25ef6fc7d75fadf9313cd750729513db840c57aa5bb847e9a5f7c85bf63c), [`a12eacf4…`](https://stellar.expert/explorer/testnet/tx/a12eacf488758069e69af2081d4676d95f44ab6b603ef775141efe2ec9c19c36), [`10d50b66…`](https://stellar.expert/explorer/testnet/tx/10d50b66be5fbb525c2aef49c11355244db5ea12e57f5915d8d1647057df3f10); account data in [`afda3866…`](https://stellar.expert/explorer/testnet/tx/afda38666c41fa676ead5f590988011d0c064275a956a3e72d2c729980a03cd3).
+
 Transactions from the live runs. Each link opens stellar.expert. [`deployments/testnet.json`](deployments/testnet.json) and [`deployments/testnet-demo.json`](deployments/testnet-demo.json) hold the complete logs.
 
 | Step | Initiator | Tx |
@@ -375,7 +379,7 @@ The agent side runs `can_pay` before every payment, so refusals arrive as `Payme
 
 - Verifying **ML-DSA-44 + ML-DSA-87 in one `__check_auth` costs about 5.9M CPU instructions**, a few percent of the 100M per-transaction budget (asserted in `auth::ml_dsa_verification_fits_transaction_budget`). Signatures run 2.4–4.6 KB, so a 2-of-3 PQ approval adds about 6–8 KB to a transaction.
 - The optimized WASM is 65 KB (`stellar contract build`).
-- **TTL strategy:** the contract only extends its own instance (threshold 1 day, target 7 days). Extending the 65 KB code entry from inside every call would make users pay heavy rent: about 5 B stroops to reach 120 days at today's testnet rent. Code TTL is maintained out-of-band with `scripts/maintain.sh`, which runs `stellar contract extend` for the instance and the WASM.
+- **TTL strategy:** each call extends only what it touches, in small steps (threshold 1 day, target 7 days), so no caller (often an agent) is billed a large rent payment. Long-term retention is an explicit, permissionless maintenance step: `scripts/maintain.sh [days]` runs `scripts/extend-ttl.js`, which finds every entry of the account (code, instance, approvers, delegations, usage, receipts, sessions) and extends it with `ExtendFootprintTtl`. Rent is charged on the extension delta and a transaction fee is a uint32, so the 65 KB code entry is extended in 30-day steps. Extending the live account to 100 days cost about 397 testnet XLM, almost all of it for the code entry, which every Grypt account on the network shares.
 
 ---
 
@@ -391,12 +395,26 @@ cargo test -p grypt-account
 npx grypt keys init                         # or bring your own keystore (GRYPT_KEYSTORE)
 npx grypt init --recovery-delay 1d          # uploads the WASM only if its hash is not on chain yet
 npx grypt status
-scripts/maintain.sh                         # periodically: extend instance + code TTL
+scripts/maintain.sh 100                     # periodically: keep all entries live ≥100 days + archive history
 ```
 
 `init` writes `deployments/<network>.json`: account id, WASM hash, token, start ledger, and every transaction the tools submit. The CLI, agent, merchant and dashboard all read it. `GRYPT_ACCOUNT` or `--account` override it.
 
 Environment variables are documented in [`.env.example`](.env.example). Every entry point loads `.env` automatically. If your environment routes traffic through an HTTPS proxy, Node's built-in `fetch` needs `NODE_USE_ENV_PROXY=1`.
+
+### Public read-only dashboard on Vercel
+
+The repo deploys as-is to Vercel as a **read-only** view of the account in `deployments/testnet.json`. The static UI is served from `dashboard/public`, and three serverless functions in `api/` (`overview`, `history`, `can-pay`) read Soroban RPC. No keystore is uploaded (`.vercelignore` excludes `.grypt/` and `.env`), nothing is signed, and every control that needs approver keys is hidden. Visitors can see agents, live remaining limits, policy, recovery state and the labelled activity feed, and can dry-run payments against the real policy.
+
+```bash
+npm i -g vercel
+vercel            # preview
+vercel --prod     # production
+```
+
+No environment variables are required. Optional ones are `GRYPT_NETWORK` (default `testnet`) and `GRYPT_RPC_URL`. To run the same mode locally: `DASHBOARD_READONLY=1 npm run dashboard`. Signing stays local with `npm run dashboard`.
+
+The activity feed merges live events with `deployments/testnet-timeline.json`, an archive written by `scripts/snapshot-history.js`, so history older than the RPC's ~7-day event window still shows. Re-run `scripts/maintain.sh` (or just the snapshot script) and redeploy to refresh it.
 
 ---
 
@@ -410,20 +428,21 @@ sdk/                       JS SDK: client, keys (ML-DSA via @noble/post-quantum)
                            history, control-plane ops, deployment records
   artifacts/               optimized grypt_account.wasm used by `grypt init`
 cli/grypt.js               control-plane CLI
-dashboard/                 local web control plane (server + static UI)
+dashboard/                 web control plane: local signing server, shared read models, static UI
+api/                       Vercel functions for the public read-only dashboard (vercel.json)
 agent/agent.js             example AI agent (Groq tool calling + rule-based fallback)
 agent/merchant.js          demo paid API: x402, MPP charge, MPP session
 scripts/demo.js            end-to-end testnet demo
-scripts/maintain.sh        TTL maintenance
-deployments/               testnet deployment and demo run records
+scripts/maintain.sh        maintenance: extend-ttl.js (keep every entry live) + snapshot-history.js
+deployments/               testnet deployment, demo run record, archived audit timeline
 ```
 
 ---
 
 ## Limitations and roadmap
 
-- **Single-device keystore.** For the demo, all approver keys live in one local keystore. In production, each approver signs the 32-byte auth payload on their own device or HSM. The contract doesn't care where signatures come from; the SDK would only need a signer interface that collects them remotely instead of from local key objects.
-- **Event retention.** Public RPC nodes keep about 7 days of events. For longer history, point `fetchEvents` at an archive RPC or an indexer. Receipts are also stored in contract storage (`get_receipt(id)`), so they outlive the retention window.
+- **Single-device keystore** (see [About the demo keys](#live-on-testnet)). For the demo, all approver keys live in one local keystore. In production, each approver signs the 32-byte auth payload on their own device or HSM. The contract doesn't care where signatures come from; the SDK would only need a signer interface that collects them remotely instead of from local key objects.
+- **Event retention.** Public RPC nodes keep about 7 days of events. The dashboard merges live events with a committed timeline archive (`scripts/snapshot-history.js`), and receipts are also stored in contract storage (`get_receipt(id)`). For a production deployment, an indexer or archive RPC would replace the snapshot file.
 - **Assets.** Policies support any number of SEP-41 tokens, but the CLI and dashboard default to native XLM. USDC works by passing `--token`.
 - **x402 and MPP** follow the published Stellar exact scheme and the HTTP `Payment` authentication scheme. Facilitator interop with third-party x402 servers has not been tested; the merchant here acts as its own facilitator.
 - **Next steps:** WebAuthn/passkey approvers alongside ML-DSA, per-agent account-limit overrides, sub-delegation (an agent granting a narrower budget to a sub-agent), and a mainnet deployment once the account has been audited.

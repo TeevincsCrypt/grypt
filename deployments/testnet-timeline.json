@@ -1,0 +1,613 @@
+{
+  "network": "testnet",
+  "contractId": "CASBK7VRJRHI5ESUUREHPOBKTOAFMFMNLI2BOWG4VI3GA2U5P7PUAGPZ",
+  "updatedAt": "2026-12-20T10:11:20.390Z",
+  "entries": [
+    {
+      "initiator": "human",
+      "by": "",
+      "summary": "approver #1 \"approver-1\" added (weight 1, ML-DSA+Ed25519)",
+      "txHash": "4cbca5d2ea576e4d9c70fa827da4487c556f4d5f9af843b4ba1375cb38be3356",
+      "ledger": 6347115,
+      "at": "2026-12-20T09:33:51Z",
+      "event": "approver_added"
+    },
+    {
+      "initiator": "human",
+      "by": "",
+      "summary": "approver #2 \"approver-2\" added (weight 1, ML-DSA+Ed25519)",
+      "txHash": "4cbca5d2ea576e4d9c70fa827da4487c556f4d5f9af843b4ba1375cb38be3356",
+      "ledger": 6347115,
+      "at": "2026-12-20T09:33:51Z",
+      "event": "approver_added"
+    },
+    {
+      "initiator": "human",
+      "by": "",
+      "summary": "approver #3 \"approver-3\" added (weight 1, ML-DSA)",
+      "txHash": "4cbca5d2ea576e4d9c70fa827da4487c556f4d5f9af843b4ba1375cb38be3356",
+      "ledger": 6347115,
+      "at": "2026-12-20T09:33:51Z",
+      "event": "approver_added"
+    },
+    {
+      "initiator": "human",
+      "by": "",
+      "summary": "recovery: 2-of-2 ML-DSA guardians, 300s timelock",
+      "txHash": "4cbca5d2ea576e4d9c70fa827da4487c556f4d5f9af843b4ba1375cb38be3356",
+      "ledger": 6347115,
+      "at": "2026-12-20T09:33:51Z",
+      "event": "recovery_configured"
+    },
+    {
+      "initiator": "human",
+      "by": "deployer",
+      "summary": "account created with 3 approvers",
+      "txHash": "4cbca5d2ea576e4d9c70fa827da4487c556f4d5f9af843b4ba1375cb38be3356",
+      "ledger": 6347115,
+      "at": "2026-12-20T09:33:51Z",
+      "event": "account_initialized"
+    },
+    {
+      "initiator": "human",
+      "by": "approvers 1,3 (pq-only, 2 ML-DSA / 0 Ed25519 sigs)",
+      "summary": "delegated to agent research-bot (GBJP7…LJ3D) v1 \"research-bot\" [transfer,x402,mpp-charge,mpp-session] policy d14126bb9076…",
+      "txHash": "6f5919c281f081d64d2747a7586e878d143985004402a2e62bc126342a99fe29",
+      "ledger": 6347120,
+      "at": "2026-12-20T09:34:16Z",
+      "event": "agent_granted"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "paid 1.5 to GCOWS…UIGU via x402 (receipt #1)",
+      "receipt": {
+        "agent": "GBJP7GJ4LWA7JPD7PQYZ7GTNDDMYCQOOBINOWIEGPQ3A7OCMOLOVLJ3D",
+        "amount": "15000000",
+        "id": "1",
+        "kind": 2,
+        "ledger": 6347147,
+        "reference": "183f5179461b68b3b5adc819368558042dd1da65ff62daa47275adacb0e1d906",
+        "remaining_daily": "35000000",
+        "remaining_total": "185000000",
+        "session_id": "0",
+        "timestamp": "1797759391",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "a92cc5cce8e1b158b312e5c83ac2d4eed976d1ee7c0a163c3be4e9545a20594e",
+      "ledger": 6347147,
+      "at": "2026-12-20T09:36:31Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "human",
+      "by": "approvers 2 (either, 1 ML-DSA / 1 Ed25519 sigs)",
+      "summary": "ACCOUNT FROZEN: suspicious agent behaviour",
+      "txHash": "8c8a31e4a4315ae3d89523893855fab4e76af3c0631befb88f378a8c5570f01f",
+      "ledger": 6347149,
+      "at": "2026-12-20T09:36:41Z",
+      "event": "frozen"
+    },
+    {
+      "initiator": "human",
+      "by": "approvers 1,3 (pq-only, 2 ML-DSA / 0 Ed25519 sigs)",
+      "summary": "account unfrozen",
+      "txHash": "bd62bc28fd0eb116e9da52bb8e156b7835c8c9c6489911165e303218a68774de",
+      "ledger": 6347150,
+      "at": "2026-12-20T09:36:46Z",
+      "event": "unfrozen"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "paid 0.5 to GCOWS…UIGU via x402 (receipt #2)",
+      "receipt": {
+        "agent": "GBJP7GJ4LWA7JPD7PQYZ7GTNDDMYCQOOBINOWIEGPQ3A7OCMOLOVLJ3D",
+        "amount": "5000000",
+        "id": "2",
+        "kind": 2,
+        "ledger": 6347153,
+        "reference": "0e24d4238bc00ea8cb0d63d68dace2f02e4aa64c1b15a4e88707823e3054e02f",
+        "remaining_daily": "30000000",
+        "remaining_total": "180000000",
+        "session_id": "0",
+        "timestamp": "1797759421",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "d7f24c6ea9f2ff535f4dddd14306aa1218bca9269e57429c99b3e13a80d9b705",
+      "ledger": 6347153,
+      "at": "2026-12-20T09:37:01Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "paid 0.5 to GCOWS…UIGU via x402 (receipt #3)",
+      "receipt": {
+        "agent": "GBJP7GJ4LWA7JPD7PQYZ7GTNDDMYCQOOBINOWIEGPQ3A7OCMOLOVLJ3D",
+        "amount": "5000000",
+        "id": "3",
+        "kind": 2,
+        "ledger": 6347157,
+        "reference": "0e24d4238bc00ea8cb0d63d68dace2f02e4aa64c1b15a4e88707823e3054e02f",
+        "remaining_daily": "25000000",
+        "remaining_total": "175000000",
+        "session_id": "0",
+        "timestamp": "1797759441",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "8d3819f303abba703e4575fcfc8353f4da3487c4a9760f5d8249c72c2594f501",
+      "ledger": 6347157,
+      "at": "2026-12-20T09:37:21Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "human",
+      "by": "approvers 1,3 (pq-only, 2 ML-DSA / 0 Ed25519 sigs)",
+      "summary": "account limit CDLZF…CYSC: 50/tx, 100/86400s",
+      "txHash": "eef40b961b2cf6579f8b41e4ad1902360bdeed651b6b185701ba7744da4440d7",
+      "ledger": 6347167,
+      "at": "2026-12-20T09:38:11Z",
+      "event": "account_limit_set"
+    },
+    {
+      "initiator": "human",
+      "by": "approvers 1,3 (pq-only, 2 ML-DSA / 0 Ed25519 sigs)",
+      "summary": "velocity: 30 payments / 3600s",
+      "txHash": "85e95d129a04f7f300f6c61b0d4cfa4411886732decc7aa1ab798b5634e4909f",
+      "ledger": 6347168,
+      "at": "2026-12-20T09:38:16Z",
+      "event": "velocity_set"
+    },
+    {
+      "initiator": "anyone",
+      "by": "guardians 0,1",
+      "summary": "RECOVERY INITIATED (nonce 0), executable at 2026-12-20T09:43:21.000Z",
+      "txHash": "d554d75541ef2f293cf6794e8ed8b3fe480ccc149cddbab937ce00e8bf14d349",
+      "ledger": 6347169,
+      "at": "2026-12-20T09:38:21Z",
+      "event": "recovery_initiated"
+    },
+    {
+      "initiator": "human",
+      "by": "approvers 3 (either, 1 ML-DSA / 0 Ed25519 sigs)",
+      "summary": "recovery 0 cancelled",
+      "txHash": "e78748f32bf398709a042594731226b3d04b03f05019a5a186abd7583a2b377b",
+      "ledger": 6347170,
+      "at": "2026-12-20T09:38:26Z",
+      "event": "recovery_cancelled"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "paid 1 to GCOWS…UIGU via mpp-charge (receipt #4)",
+      "receipt": {
+        "agent": "GBJP7GJ4LWA7JPD7PQYZ7GTNDDMYCQOOBINOWIEGPQ3A7OCMOLOVLJ3D",
+        "amount": "10000000",
+        "id": "4",
+        "kind": 4,
+        "ledger": 6347237,
+        "reference": "b2831ceb99e9c8b2023f453f34e9fe0c08221cea9b44a5ed63398a60e142ac71",
+        "remaining_daily": "15000000",
+        "remaining_total": "165000000",
+        "session_id": "0",
+        "timestamp": "1797759841",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "cb2a8aebbc8528037d2ed8742bfa30f2a049e8d89be3745e81d73ad8627b778b",
+      "ledger": 6347237,
+      "at": "2026-12-20T09:44:01Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "MPP session #1 opened: 1 for GCOWS…UIGU",
+      "txHash": "c795c3331529d76f99e6f66561caf83665d014124f392aa9242057ee91951bce",
+      "ledger": 6347238,
+      "at": "2026-12-20T09:44:06Z",
+      "event": "session_opened"
+    },
+    {
+      "initiator": "anyone",
+      "by": "GBJP7…LJ3D",
+      "summary": "MPP session #1 closed (claimed 0, released 1)",
+      "txHash": "cdd887499d0329bd8d0ab4ffdea28d209f5efd4928971d1ac0d37be836812e41",
+      "ledger": 6347246,
+      "at": "2026-12-20T09:44:46Z",
+      "event": "session_closed"
+    },
+    {
+      "initiator": "human",
+      "by": "approvers 1,2 (pq-only, 2 ML-DSA / 0 Ed25519 sigs)",
+      "summary": "agent research-bot (GBJP7…LJ3D) policy updated to v2",
+      "txHash": "655c63efa08f2a378beaa1e9c9e7480552567ecb6ee9305715090980e17f1904",
+      "ledger": 6347247,
+      "at": "2026-12-20T09:44:51Z",
+      "event": "agent_updated"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "paid 0.25 to GCOWS…UIGU via x402 (receipt #5)",
+      "receipt": {
+        "agent": "GBJP7GJ4LWA7JPD7PQYZ7GTNDDMYCQOOBINOWIEGPQ3A7OCMOLOVLJ3D",
+        "amount": "2500000",
+        "id": "5",
+        "kind": 2,
+        "ledger": 6347250,
+        "reference": "5a4efe157f7935081f43e119006891816722d890419753eb6efebaa8fba760e1",
+        "remaining_daily": "212500000",
+        "remaining_total": "962500000",
+        "session_id": "0",
+        "timestamp": "1797759906",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "62fc5c3b0a78708733615526ec27b3e20cbc3b703b56c5c1fd3cbe1639764ea0",
+      "ledger": 6347250,
+      "at": "2026-12-20T09:45:06Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "paid 1 to GCOWS…UIGU via mpp-charge (receipt #6)",
+      "receipt": {
+        "agent": "GBJP7GJ4LWA7JPD7PQYZ7GTNDDMYCQOOBINOWIEGPQ3A7OCMOLOVLJ3D",
+        "amount": "10000000",
+        "id": "6",
+        "kind": 4,
+        "ledger": 6347251,
+        "reference": "480fe6330a836d25603b768bdb597889550451c1fc4753c4b54eb37a571a651f",
+        "remaining_daily": "202500000",
+        "remaining_total": "952500000",
+        "session_id": "0",
+        "timestamp": "1797759911",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "99e8d8e9703d5bad3eef42c10eb380b8857a51a8f0e9c597a515f275191acbaf",
+      "ledger": 6347251,
+      "at": "2026-12-20T09:45:11Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "MPP session #2 opened: 1 for GCOWS…UIGU",
+      "txHash": "a1c4adde34939344fa1550bfbba8111b59550af47d9ba430d3392aacd6efcfce",
+      "ledger": 6347252,
+      "at": "2026-12-20T09:45:16Z",
+      "event": "session_opened"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "paid 0.3 to GCOWS…UIGU via mpp-session (receipt #7)",
+      "receipt": {
+        "agent": "GBJP7GJ4LWA7JPD7PQYZ7GTNDDMYCQOOBINOWIEGPQ3A7OCMOLOVLJ3D",
+        "amount": "3000000",
+        "id": "7",
+        "kind": 8,
+        "ledger": 6347253,
+        "reference": "afd87e23ec50bbff7ee77f2a6c90063a03943fe2fdd4cab938626770347b6264",
+        "remaining_daily": "192500000",
+        "remaining_total": "942500000",
+        "session_id": "2",
+        "timestamp": "1797759921",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "053674b17177bdfcae940c2d784edf2df3aa288ae2039728845f349448591b6a",
+      "ledger": 6347253,
+      "at": "2026-12-20T09:45:21Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "anyone",
+      "by": "GCOWS…UIGU",
+      "summary": "MPP session #2 closed (claimed 0.3, released 0.7)",
+      "txHash": "fcd10efaf81c9c954adff45bace28bb4f2aa4e6048381babd369b82aa7c50a2e",
+      "ledger": 6347254,
+      "at": "2026-12-20T09:45:26Z",
+      "event": "session_closed"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "paid 0.25 to GCOWS…UIGU via x402 (receipt #8)",
+      "receipt": {
+        "agent": "GBJP7GJ4LWA7JPD7PQYZ7GTNDDMYCQOOBINOWIEGPQ3A7OCMOLOVLJ3D",
+        "amount": "2500000",
+        "id": "8",
+        "kind": 2,
+        "ledger": 6347256,
+        "reference": "fb238a4b3c6813147d6dd325b49c7161e162dff969c12c36bfe9a30c757416a8",
+        "remaining_daily": "197000000",
+        "remaining_total": "947000000",
+        "session_id": "0",
+        "timestamp": "1797759936",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "d9564a87000b2f2bbc8031939eef75ba415b28e90fb8200956cffa0f5e514331",
+      "ledger": 6347256,
+      "at": "2026-12-20T09:45:36Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "MPP session #3 opened: 1 for GCOWS…UIGU",
+      "txHash": "7c3f47e2bf197559f76d642570d1732fc587085cec6f7ba9e13f134a1905f640",
+      "ledger": 6347257,
+      "at": "2026-12-20T09:45:41Z",
+      "event": "session_opened"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "paid 0.2 to GCOWS…UIGU via mpp-session (receipt #9)",
+      "receipt": {
+        "agent": "GBJP7GJ4LWA7JPD7PQYZ7GTNDDMYCQOOBINOWIEGPQ3A7OCMOLOVLJ3D",
+        "amount": "2000000",
+        "id": "9",
+        "kind": 8,
+        "ledger": 6347258,
+        "reference": "a6bd20bc706af0b3af5f9f1a6a529649203b8518d8685c30a0a64907b3ea917b",
+        "remaining_daily": "187000000",
+        "remaining_total": "937000000",
+        "session_id": "3",
+        "timestamp": "1797759946",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "5d247f9d49efdb4017ccea1afe4e1c5ff42c3d66c2b2e8b6883deac6a9a619e6",
+      "ledger": 6347258,
+      "at": "2026-12-20T09:45:46Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "anyone",
+      "by": "GCOWS…UIGU",
+      "summary": "MPP session #3 closed (claimed 0.2, released 0.8)",
+      "txHash": "a88b0912ca8939273c2f5c7fd871c9250df5621c3f077b26b500a7aff781acd5",
+      "ledger": 6347259,
+      "at": "2026-12-20T09:45:51Z",
+      "event": "session_closed"
+    },
+    {
+      "initiator": "human",
+      "by": "approvers 2 (either, 0 ML-DSA / 1 Ed25519 sigs)",
+      "summary": "agent research-bot (GBJP7…LJ3D) → paused",
+      "txHash": "240c0b2ffda2e29f42265a4996ca5abdef4abf82bcacec54309199ce7ea5c6bb",
+      "ledger": 6347313,
+      "at": "2026-12-20T09:50:21Z",
+      "event": "agent_status_changed"
+    },
+    {
+      "initiator": "human",
+      "by": "approvers 1,3 (pq-only, 2 ML-DSA / 0 Ed25519 sigs)",
+      "summary": "agent research-bot (GBJP7…LJ3D) → active",
+      "txHash": "1d7baa51dd24aad1321590d1c78410ac1d90002eea0be6f82c8e9e9a671380dd",
+      "ledger": 6347314,
+      "at": "2026-12-20T09:50:26Z",
+      "event": "agent_status_changed"
+    },
+    {
+      "initiator": "human",
+      "by": "approvers 1,3 (pq-only, 2 ML-DSA / 0 Ed25519 sigs)",
+      "summary": "delegated to agent demo-bot-ni0f (GDU37…TY37) v1 \"demo-bot-ni0f\" [x402,mpp-charge,mpp-session] policy 2c0215cc4ee1…",
+      "txHash": "a9843d113800c3dcc666c36092f13895d479b03c68a6c2d6a34cf0d8bca66969",
+      "ledger": 6347331,
+      "at": "2026-12-20T09:51:51Z",
+      "event": "agent_granted"
+    },
+    {
+      "initiator": "agent",
+      "by": "demo-bot-ni0f (GDU37…TY37)",
+      "summary": "paid 0.25 to GCOWS…UIGU via x402 (receipt #10)",
+      "receipt": {
+        "agent": "GDU37WFF6I325HTMHW5N54QTSYAE4JH3QV2HAQXBHBFGO3FPZFLXTY37",
+        "amount": "2500000",
+        "id": "10",
+        "kind": 2,
+        "ledger": 6347332,
+        "reference": "38920c93f363f7f04ff136654d26d5def984aa6bac7b2dedc5f4fa158467bb13",
+        "remaining_daily": "97500000",
+        "remaining_total": "247500000",
+        "session_id": "0",
+        "timestamp": "1797760316",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "4e133f53971ed055bdb8039c8e8b9b041d168c2b4cf29914b0e4861f1fd5490d",
+      "ledger": 6347332,
+      "at": "2026-12-20T09:51:56Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "agent",
+      "by": "demo-bot-ni0f (GDU37…TY37)",
+      "summary": "paid 1 to GCOWS…UIGU via mpp-charge (receipt #11)",
+      "receipt": {
+        "agent": "GDU37WFF6I325HTMHW5N54QTSYAE4JH3QV2HAQXBHBFGO3FPZFLXTY37",
+        "amount": "10000000",
+        "id": "11",
+        "kind": 4,
+        "ledger": 6347333,
+        "reference": "e1c5d093894a27214dff5ad1b5b86533beb765e38e3d3415dd826c6871533016",
+        "remaining_daily": "87500000",
+        "remaining_total": "237500000",
+        "session_id": "0",
+        "timestamp": "1797760321",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "ce17373eb08c9d5d1bdacd616bdc45877cfdece6a30fd0368f18433efbfded44",
+      "ledger": 6347333,
+      "at": "2026-12-20T09:52:01Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "agent",
+      "by": "demo-bot-ni0f (GDU37…TY37)",
+      "summary": "MPP session #4 opened: 1 for GCOWS…UIGU",
+      "txHash": "ebc0cdb53df40c47fd3c056a35337787f84331964c6b4886122f4d2d5b3dbbdb",
+      "ledger": 6347334,
+      "at": "2026-12-20T09:52:06Z",
+      "event": "session_opened"
+    },
+    {
+      "initiator": "agent",
+      "by": "demo-bot-ni0f (GDU37…TY37)",
+      "summary": "paid 0.2 to GCOWS…UIGU via mpp-session (receipt #12)",
+      "receipt": {
+        "agent": "GDU37WFF6I325HTMHW5N54QTSYAE4JH3QV2HAQXBHBFGO3FPZFLXTY37",
+        "amount": "2000000",
+        "id": "12",
+        "kind": 8,
+        "ledger": 6347335,
+        "reference": "bfc62f8bcd8956823d19b669a67989f821cca0a8ed53fef385d985723728e910",
+        "remaining_daily": "77500000",
+        "remaining_total": "227500000",
+        "session_id": "4",
+        "timestamp": "1797760331",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "5f6ec7a8293f704b2492da3b68a744f6ba8fddb70e7aaacc3d2bb9e85ae21f5b",
+      "ledger": 6347335,
+      "at": "2026-12-20T09:52:11Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "anyone",
+      "by": "GCOWS…UIGU",
+      "summary": "MPP session #4 closed (claimed 0.2, released 0.8)",
+      "txHash": "4344e1841c84351ffc5264bd508822719150aa84865f007117186fe246f8cdf7",
+      "ledger": 6347336,
+      "at": "2026-12-20T09:52:16Z",
+      "event": "session_closed"
+    },
+    {
+      "initiator": "human",
+      "by": "approvers 2 (either, 0 ML-DSA / 1 Ed25519 sigs)",
+      "summary": "ACCOUNT FROZEN: demo: suspicious agent behaviour",
+      "txHash": "dbbd7a2e7548bc1933797282dc31cd6543395f5cd8074abe1afab49e62163b60",
+      "ledger": 6347337,
+      "at": "2026-12-20T09:52:21Z",
+      "event": "frozen"
+    },
+    {
+      "initiator": "human",
+      "by": "approvers 1,3 (pq-only, 2 ML-DSA / 0 Ed25519 sigs)",
+      "summary": "account unfrozen",
+      "txHash": "06f1b638bc6252df3a0c7dd559e13ee3d167df0a38d7f0013a2b852c3086b48e",
+      "ledger": 6347338,
+      "at": "2026-12-20T09:52:26Z",
+      "event": "unfrozen"
+    },
+    {
+      "initiator": "human",
+      "by": "approvers 2 (either, 0 ML-DSA / 1 Ed25519 sigs)",
+      "summary": "agent demo-bot-ni0f (GDU37…TY37) → revoked",
+      "txHash": "ded4bf66d58325bddfaec9e7130475b87321951f51e8f02c193202788ca2bb9e",
+      "ledger": 6347339,
+      "at": "2026-12-20T09:52:31Z",
+      "event": "agent_status_changed"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "paid 0.25 to GCOWS…UIGU via x402 (receipt #13)",
+      "receipt": {
+        "agent": "GBJP7GJ4LWA7JPD7PQYZ7GTNDDMYCQOOBINOWIEGPQ3A7OCMOLOVLJ3D",
+        "amount": "2500000",
+        "id": "13",
+        "kind": 2,
+        "ledger": 6347391,
+        "reference": "e252791c95187a0c3e41b442aba8746ea30e0b29bb885be280ca5540c423f09b",
+        "remaining_daily": "192500000",
+        "remaining_total": "942500000",
+        "session_id": "0",
+        "timestamp": "1797760611",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "d67aecd22929a78b208be6c405f96ca3f04abac709e01f3dad52d059f52b7c9b",
+      "ledger": 6347391,
+      "at": "2026-12-20T09:56:51Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "paid 1 to GCOWS…UIGU via mpp-charge (receipt #14)",
+      "receipt": {
+        "agent": "GBJP7GJ4LWA7JPD7PQYZ7GTNDDMYCQOOBINOWIEGPQ3A7OCMOLOVLJ3D",
+        "amount": "10000000",
+        "id": "14",
+        "kind": 4,
+        "ledger": 6347392,
+        "reference": "debbb0380fac13ace16f6b0c652d4410bd94cd9888eb1779f6e74ec28e60966d",
+        "remaining_daily": "182500000",
+        "remaining_total": "932500000",
+        "session_id": "0",
+        "timestamp": "1797760616",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "fcac2cca658ca5543ee4ae51b95f3f8b3e9effaaec1ebe330c272871aa5ddea5",
+      "ledger": 6347392,
+      "at": "2026-12-20T09:56:56Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "MPP session #5 opened: 1 for GCOWS…UIGU",
+      "txHash": "7fefd38e6965ce4402e1235c64dc6f1f9240d10aca98d804768b60830833d822",
+      "ledger": 6347393,
+      "at": "2026-12-20T09:57:01Z",
+      "event": "session_opened"
+    },
+    {
+      "initiator": "agent",
+      "by": "research-bot (GBJP7…LJ3D)",
+      "summary": "paid 0.3 to GCOWS…UIGU via mpp-session (receipt #15)",
+      "receipt": {
+        "agent": "GBJP7GJ4LWA7JPD7PQYZ7GTNDDMYCQOOBINOWIEGPQ3A7OCMOLOVLJ3D",
+        "amount": "3000000",
+        "id": "15",
+        "kind": 8,
+        "ledger": 6347394,
+        "reference": "6c847394afcd43881458c77ea801b5ad534b4d699342cc09fac5fa923c02348d",
+        "remaining_daily": "172500000",
+        "remaining_total": "922500000",
+        "session_id": "5",
+        "timestamp": "1797760626",
+        "to": "GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "txHash": "1dd426d43b7ffccc722b6fa2154808bd800da42e54399445b0e5944de59cc65d",
+      "ledger": 6347394,
+      "at": "2026-12-20T09:57:06Z",
+      "event": "payment"
+    },
+    {
+      "initiator": "anyone",
+      "by": "GCOWS…UIGU",
+      "summary": "MPP session #5 closed (claimed 0.3, released 0.7)",
+      "txHash": "285adf153042030368ae3f73fc29eb354eeedb9b731e2db23a19791b4c237dd5",
+      "ledger": 6347395,
+      "at": "2026-12-20T09:57:11Z",
+      "event": "session_closed"
+    }
+  ]
+}

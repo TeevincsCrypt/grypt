@@ -172,3 +172,33 @@ export function jsonBig(key, v) {
   if (raw instanceof Uint8Array) return Buffer.from(raw).toString('hex');
   return v;
 }
+
+// ---------------------------------------------------------------------------
+// timeline archive (outlives the RPC event retention window)
+// ---------------------------------------------------------------------------
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+export function timelineArchivePath(network = 'testnet') {
+  return path.join(ROOT, 'deployments', `${network}-timeline.json`);
+}
+
+/** Archived timeline entries (oldest first), or [] if none. */
+export function loadTimelineArchive(network = 'testnet') {
+  const p = timelineArchivePath(network);
+  return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')).entries ?? [] : [];
+}
+
+/** Merges timelines (oldest first), de-duplicating identical events. */
+export function mergeTimelines(...lists) {
+  const seen = new Map();
+  for (const e of lists.flat()) {
+    const key = `${e.txHash}|${e.event}|${e.summary}`;
+    if (!seen.has(key)) seen.set(key, JSON.parse(JSON.stringify(e, jsonBig)));
+  }
+  return [...seen.values()].sort((a, b) => a.ledger - b.ledger);
+}

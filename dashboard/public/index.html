@@ -21,13 +21,15 @@
       <a id="contract" class="mono" target="_blank" rel="noopener">loading…</a>
       <span id="state-pill" class="pill">—</span>
     </div>
-    <div class="top-actions">
+    <div class="top-actions rw">
       <button class="btn danger" id="freeze-btn" title="Single approver, either scheme">Emergency freeze</button>
       <button class="btn" id="unfreeze-btn" hidden>Unfreeze</button>
     </div>
   </header>
 
-  <section class="signers" aria-label="Signing approvers">
+  <div class="ro-banner ro">Public read-only view of a live testnet account. Every value below is read from Soroban RPC. Signing controls run locally (<code>npm run dashboard</code>) so approver ML-DSA keys never leave the operator's machine.</div>
+
+  <section class="signers rw" aria-label="Signing approvers">
     <span class="label">Sign as</span>
     <div id="signer-list" class="chips"></div>
     <label class="inline">scheme
@@ -48,7 +50,7 @@
         <section class="panel">
           <div class="panel-head">
             <h2>Agents</h2>
-            <button class="btn small" id="new-agent-btn">+ Delegate</button>
+            <button class="btn small rw" id="new-agent-btn">+ Delegate</button>
           </div>
           <div id="agents"></div>
         </section>
@@ -124,7 +126,7 @@
         <section class="panel">
           <h2>Account limits</h2>
           <div id="limits"></div>
-          <form id="limit-form" class="form compact">
+          <form id="limit-form" class="form compact rw">
             <div class="row">
               <label>Per tx<input name="perTx" inputmode="decimal" placeholder="50" /></label>
               <label>Per window<input name="perWindow" inputmode="decimal" placeholder="100" /></label>
@@ -135,7 +137,7 @@
               <button class="btn small primary" type="submit">Set limit</button>
             </div>
           </form>
-          <form id="velocity-form" class="form compact">
+          <form id="velocity-form" class="form compact rw">
             <div class="row">
               <label>Max payments<input name="maxTxs" inputmode="numeric" placeholder="30" /></label>
               <label>Window<input name="window" value="1h" /></label>
@@ -170,7 +172,7 @@
         <section class="panel">
           <h2>Post-quantum recovery</h2>
           <div id="recovery"></div>
-          <div class="form-foot wrap">
+          <div class="form-foot wrap rw">
             <button class="btn small" id="rec-initiate">Guardians: initiate</button>
             <button class="btn small ghost" id="rec-cancel">Cancel (1 approver)</button>
             <button class="btn small" id="rec-finalize">Finalize</button>

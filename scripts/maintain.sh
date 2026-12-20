@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Extends the TTL of a Grypt account's contract instance and code entries.
-# Permissionless: anyone may pay to keep the account live. Persistent records
-# are extended automatically whenever they are used.
+# Keeps a Grypt account live and its audit trail archived.
 #
-#   scripts/maintain.sh [ledgers-to-extend] [network]
+#   scripts/maintain.sh [days] [network]
+#
+# 1. extends the TTL of the WASM code, the contract instance and every
+#    persistent record (approvers, delegations, usage, receipts, sessions)
+#    to at least <days> from now (permissionless; the operator pays rent);
+# 2. archives the labelled event timeline to deployments/<network>-timeline.json
+#    so history survives the RPC's ~7-day event retention.
 set -euo pipefail
-LEDGERS="${1:-120960}"   # ~7 days
+DAYS="${1:-100}"
 NETWORK="${2:-testnet}"
-DEPLOY="$(dirname "$0")/../deployments/${NETWORK}.json"
-ID=$(node -e "console.log(require('$DEPLOY').contractId)")
-HASH=$(node -e "console.log(require('$DEPLOY').wasmHash)")
-KEYSTORE="${GRYPT_KEYSTORE:-$(dirname "$0")/../.grypt/keystore.json}"
-SOURCE="${GRYPT_SOURCE:-$(node -e "console.log(require(require('path').resolve('$KEYSTORE')).operator)")}"
-stellar contract extend --id "$ID" --ledgers-to-extend "$LEDGERS" --durability persistent --source "$SOURCE" --network "$NETWORK"
-stellar contract extend --wasm-hash "$HASH" --ledgers-to-extend "$LEDGERS" --durability persistent --source "$SOURCE" --network "$NETWORK"
+cd "$(dirname "$0")/.."
+node scripts/extend-ttl.js --days "$DAYS" --network "$NETWORK"
+node scripts/snapshot-history.js --network "$NETWORK"

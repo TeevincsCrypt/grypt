@@ -6,7 +6,9 @@ Grypt is a Soroban custom account. Humans control it with ML-DSA (FIPS 204) sign
 
 > Giving an agent a private key gives it unlimited authority. Grypt gives it a **policy** instead: per-transaction and daily/lifetime caps, a recipient whitelist, allowed assets and payment types, expiry, and a daily transaction count. Any single approver can revoke it instantly. Even a prompt-injected agent cannot exceed what the chain allows.
 
-![Grypt dashboard](docs/dashboard.png)
+**Live:** [grypt.vercel.app](https://grypt.vercel.app) (landing page) · [grypt.vercel.app/app](https://grypt.vercel.app/app/) (read-only control plane on the testnet account)
+
+![Grypt dashboard: activity board, human vs agent vs guardian actions](docs/dashboard.png)
 
 ---
 
@@ -339,7 +341,9 @@ Signing flags: `-a/--approvers approver-1,approver-3` picks the signers; `--sign
 npm run dashboard        # prints http://127.0.0.1:4020/app/?token=…
 ```
 
-The server binds to loopback and signs with the local keystore, so approver keys never reach the browser or the network. Every API call needs a per-launch token. From the UI you can choose which approvers and schemes sign; delegate to a new or existing agent; modify, pause, resume or revoke agents; set account limits and velocity; dry-run payments; freeze and unfreeze; drive the guardian recovery flow; and filter the activity feed by human, agent or guardian/anyone.
+The UI is a set of kanban boards. **Agents** are grouped by status (active, paused, expired, revoked) or by payment type, and dragging a card between columns pauses, resumes or revokes the agent on-chain. **Payments** groups receipts by protocol or agent with per-column totals. **Activity** groups the audit trail by initiator (human, agent, guardians/anyone) or event type. Cards open a side drawer with live allowance meters, the full policy and recent activity. **Controls** and **Recovery** hold the account-level settings. The landing page is served at `/`, the dashboard at `/app/`.
+
+The server binds to loopback and signs with the local keystore, so approver keys never reach the browser or the network. Every API call needs a per-launch token. From the UI you can choose which approvers and schemes sign; delegate to a new or existing agent; modify, pause, resume or revoke agents; set account limits and velocity; dry-run payments; freeze and unfreeze; drive the guardian recovery flow; and search or filter every board.
 
 ---
 
@@ -404,7 +408,7 @@ Environment variables are documented in [`.env.example`](.env.example). Every en
 
 ### Public read-only dashboard on Vercel
 
-The repo deploys as-is to Vercel as a **read-only** view of the account in `deployments/testnet.json`. The static UI is served from `dashboard/public`, and three serverless functions in `api/` (`overview`, `history`, `can-pay`) read Soroban RPC. No keystore is uploaded (`.vercelignore` excludes `.grypt/` and `.env`), nothing is signed, and every control that needs approver keys is hidden. Visitors can see agents, live remaining limits, policy, recovery state and the labelled activity feed, and can dry-run payments against the real policy.
+Live at **[grypt.vercel.app](https://grypt.vercel.app)**; every push to `main` redeploys it. The repo deploys as-is to Vercel as a **read-only** view of the account in `deployments/testnet.json`. The static landing page and UI are served from `dashboard/public` (`/` and `/app/`), and three serverless functions in `api/` (`overview`, `history`, `can-pay`) read Soroban RPC. No keystore is uploaded (`.vercelignore` excludes `.grypt/` and `.env`), nothing is signed, and every control that needs approver keys is hidden. Visitors can see agents, live remaining limits, policy, recovery state and the labelled activity feed, and can dry-run payments against the real policy.
 
 ```bash
 npm i -g vercel

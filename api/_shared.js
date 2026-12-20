@@ -2,10 +2,23 @@
 // Grypt account in deployments/<network>.json. No keystore is ever loaded
 // here and no transaction is ever signed.
 
-import { loadContext, jsonBig } from '../sdk/index.js';
+import { loadContext, jsonBig, NETWORK_NAMES } from '../sdk/index.js';
 
-export const network = process.env.GRYPT_NETWORK ?? 'testnet';
-export const ctx = () => loadContext({ network });
+export const defaultNetwork = process.env.GRYPT_NETWORK ?? 'testnet';
+
+/** Network from `?network=` (or a POST body), restricted to the known ones. */
+export function networkOf(req, body = null) {
+  const q = new URL(req.url, 'http://x').searchParams.get('network');
+  const n = body?.network || q || defaultNetwork;
+  if (!NETWORK_NAMES.includes(n)) {
+    const e = new Error(`unknown network "${n}" (use ${NETWORK_NAMES.join(' or ')})`);
+    e.code = 'BadNetwork';
+    throw e;
+  }
+  return n;
+}
+
+export const ctx = (network = defaultNetwork) => loadContext({ network, requireAccount: false });
 
 export function send(res, status, body, { cache = 15 } = {}) {
   res.statusCode = status;

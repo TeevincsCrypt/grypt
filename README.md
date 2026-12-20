@@ -25,6 +25,7 @@ Grypt is a Soroban custom account. Humans control it with ML-DSA (FIPS 204) sign
 - [Security model](#security-model)
 - [Costs and performance](#costs-and-performance)
 - [Build and deploy from source](#build-and-deploy-from-source)
+- [Mainnet](#mainnet)
 - [Repository layout](#repository-layout)
 - [Limitations and roadmap](#limitations-and-roadmap)
 
@@ -408,7 +409,7 @@ Environment variables are documented in [`.env.example`](.env.example). Every en
 
 ### Public read-only dashboard on Vercel
 
-Live at **[grypt.vercel.app](https://grypt.vercel.app)**; every push to `main` redeploys it. The repo deploys as-is to Vercel as a **read-only** view of the account in `deployments/testnet.json`. The static landing page and UI are served from `dashboard/public` (`/` and `/app/`), and three serverless functions in `api/` (`overview`, `history`, `can-pay`) read Soroban RPC. No keystore is uploaded (`.vercelignore` excludes `.grypt/` and `.env`), nothing is signed, and every control that needs approver keys is hidden. Visitors can see agents, live remaining limits, policy, recovery state and the labelled activity feed, and can dry-run payments against the real policy.
+Live at **[grypt.vercel.app](https://grypt.vercel.app)**; every push to `main` redeploys it. The repo deploys as-is to Vercel as a **read-only** view of the account in `deployments/testnet.json`. The static landing page and UI are served from `dashboard/public` (`/` and `/app/`), and four serverless functions in `api/` (`overview`, `history`, `networks`, `can-pay`, all taking `?network=`) read Soroban RPC. No keystore is uploaded (`.vercelignore` excludes `.grypt/` and `.env`), nothing is signed, and every control that needs approver keys is hidden. Visitors can see agents, live remaining limits, policy, recovery state and the labelled activity feed, and can dry-run payments against the real policy.
 
 ```bash
 npm i -g vercel
@@ -419,6 +420,30 @@ vercel --prod     # production
 No environment variables are required. Optional ones are `GRYPT_NETWORK` (default `testnet`) and `GRYPT_RPC_URL`. To run the same mode locally: `DASHBOARD_READONLY=1 npm run dashboard`. Signing stays local with `npm run dashboard`.
 
 The activity feed merges live events with `deployments/testnet-timeline.json`, an archive written by `scripts/snapshot-history.js`, so history older than the RPC's ~7-day event window still shows. Re-run `scripts/maintain.sh` (or just the snapshot script) and redeploy to refresh it.
+
+---
+
+## Mainnet
+
+Every tool works on both networks. The CLI takes `-n testnet|mainnet` (or `GRYPT_NETWORK`). The dashboard, local and public, has a **Testnet / Mainnet** switch in the sidebar (also `?network=mainnet` in the URL). Each network has its own deployment record (`deployments/<network>.json`) and its own keystore (`.grypt/keystore.json` on testnet, `.grypt/mainnet/keystore.json` on mainnet), so the single-device demo keys are never reused with real funds.
+
+Grypt needs the ML-DSA host functions (CAP-87), which arrive with **protocol 30**. `grypt init` reads the network's protocol from the RPC node first and refuses to deploy below 30. The dashboard shows the same check for a network with no account yet.
+
+```bash
+# keys: approvers + guardians generated locally; bring a funded fee payer (no friendbot on mainnet)
+GRYPT_OPERATOR_SECRET=S... npx grypt -n mainnet keys init
+
+# deploy (spends real XLM, so the flag is required) and move 50 XLM in
+npx grypt -n mainnet init --confirm-mainnet --fund 50
+
+# agents submit their own payments, so the operator creates their accounts
+npx grypt -n mainnet agent create research-bot --fund 2
+npx grypt -n mainnet agent grant research-bot --max-per-tx 1 --daily 10 --total 50 --to G...
+
+npm run dashboard        # then pick "Mainnet" in the sidebar
+```
+
+The default mainnet RPC is `https://mainnet.sorobanrpc.com`. Set `GRYPT_MAINNET_RPC_URL` to use another provider. To show a mainnet account on the public site, commit `deployments/mainnet.json` (it holds only public data) and redeploy. Until then, the public mainnet view explains how to deploy and shows the network's protocol status. For production use, keep each approver key on its own device or HSM (see [Limitations](#limitations-and-roadmap)).
 
 ---
 

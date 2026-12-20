@@ -147,8 +147,17 @@ export class Guardian {
 // keystore
 // ---------------------------------------------------------------------------
 
-export function defaultKeystorePath() {
-  return process.env.GRYPT_KEYSTORE || path.resolve(process.cwd(), '.grypt', 'keystore.json');
+/**
+ * Keystore location. Each network gets its own keys: testnet keeps the
+ * original `.grypt/keystore.json`, any other network uses
+ * `.grypt/<network>/keystore.json`, so demo keys are never reused on mainnet.
+ * GRYPT_KEYSTORE overrides it (GRYPT_<NETWORK>_KEYSTORE per network).
+ */
+export function defaultKeystorePath(network = process.env.GRYPT_NETWORK || 'testnet') {
+  const env = process.env[`GRYPT_${network.toUpperCase()}_KEYSTORE`] || process.env.GRYPT_KEYSTORE;
+  if (env) return env;
+  const dir = path.resolve(process.cwd(), '.grypt');
+  return network === 'testnet' ? path.join(dir, 'keystore.json') : path.join(dir, network, 'keystore.json');
 }
 
 /**

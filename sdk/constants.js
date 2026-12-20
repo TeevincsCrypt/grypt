@@ -6,6 +6,8 @@ export const NETWORKS = {
   testnet: {
     name: 'testnet',
     rpcUrl: 'https://soroban-testnet.stellar.org',
+    // Grypt needs the ML-DSA host functions (CAP-87), first shipped in protocol 30.
+    minProtocol: 30,
     passphrase: Networks.TESTNET,
     friendbot: 'https://friendbot.stellar.org',
     caip2: 'stellar:testnet',
@@ -13,13 +15,29 @@ export const NETWORKS = {
   },
   mainnet: {
     name: 'mainnet',
-    rpcUrl: process.env.GRYPT_RPC_URL || 'https://mainnet.sorobanrpc.com',
+    rpcUrl: 'https://mainnet.sorobanrpc.com',
+    minProtocol: 30,
     passphrase: Networks.PUBLIC,
     friendbot: null,
     caip2: 'stellar:pubnet',
     explorer: 'https://stellar.expert/explorer/public',
   },
 };
+
+/** Networks the tools can switch between. */
+export const NETWORK_NAMES = Object.keys(NETWORKS);
+
+/**
+ * RPC endpoint for a network. GRYPT_<NETWORK>_RPC_URL wins; GRYPT_RPC_URL
+ * applies to the network selected by GRYPT_NETWORK only, so a testnet RPC
+ * override never leaks into mainnet calls (or the other way round).
+ */
+export function rpcUrlFor(network) {
+  const env = process.env[`GRYPT_${network.toUpperCase()}_RPC_URL`];
+  if (env) return env;
+  if (process.env.GRYPT_RPC_URL && network === (process.env.GRYPT_NETWORK || 'testnet')) return process.env.GRYPT_RPC_URL;
+  return NETWORKS[network].rpcUrl;
+}
 
 /** Payment kinds (bit flags, mirrors the contract). */
 export const KIND = Object.freeze({

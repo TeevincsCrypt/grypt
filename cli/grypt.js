@@ -35,6 +35,7 @@ import {
   AGENT_STATUS,
   GryptError,
   DEFAULT_WASM,
+  NETWORK_NAMES,
   signingFor,
   resolveAgent,
   transferIn,
@@ -61,7 +62,7 @@ const program = new Command();
 program
   .name('grypt')
   .description('Quantum-resistant smart accounts with policy-bound AI agent delegation on Stellar')
-  .option('-n, --network <network>', 'network', process.env.GRYPT_NETWORK || 'testnet')
+  .addOption(new Option('-n, --network <network>', 'network').choices(NETWORK_NAMES).default(process.env.GRYPT_NETWORK || 'testnet'))
   .option('--account <C...>', 'Grypt account contract id (default: deployments/<network>.json)')
   .option('--json', 'machine-readable output');
 
@@ -89,7 +90,7 @@ function done(label, res, k, tag = HUMAN) {
 // keys
 // ---------------------------------------------------------------------------
 
-const keys = program.command('keys').description('manage the local keystore (.grypt/keystore.json)');
+const keys = program.command('keys').description('manage the local keystore (.grypt/keystore.json; .grypt/<network>/keystore.json off testnet)');
 
 keys
   .command('init')
@@ -100,10 +101,13 @@ keys
   .option('--guardians <n>', 'number of recovery guardians', '2')
   .option('--force', 'overwrite an existing keystore')
   .action(async (o) => {
-    if (Keystore.exists() && !o.force) throw new Error('keystore exists (use --force to overwrite)');
     const k = ctx(false);
+    if (Keystore.exists(k.keystore.file) && !o.force) throw new Error(`keystore ${k.keystore.file} exists (use --force to overwrite)`);
     const ks = new Keystore(k.keystore.file, {});
-    const operator = Keypair.random();
+    // Off testnet there is no friendbot: bring a funded fee-paying account via
+    // GRYPT_OPERATOR_SECRET (environment only, so it never lands in shell history).
+    const imported = process.env.GRYPT_OPERATOR_SECRET;
+    const operator = imported ? Keypair.fromSecret(imported) : Keypair.random();
     ks.operator = operator.secret();
     const levels = o.levels.split(',').map(Number);
     const classic = new Set(o.classic.split(',').filter(Boolean).map(Number));
@@ -119,6 +123,11 @@ keys
     if (k.chain.net.friendbot) {
       await k.chain.fund(operator.publicKey());
       console.log(c.dim(`  operator funded by friendbot`));
+    } else if (!(await k.chain.accountExists(operator.publicKey()))) {
+      console.log(c.yellow(`  ${k.network}: send real XLM to the operator ${operator.publicKey()} before \`grypt -n ${k.network} init\``));
+      console.log(c.dim('  (upload + deploy cost a few XLM in fees; --fund moves extra XLM into the account)'));
+    } else {
+      console.log(c.dim(`  operator account found on ${k.network}`));
     }
   });
 
@@ -148,13 +157,23 @@ program
   .addOption(new Option('--spend-mode <mode>', 'signature mode for spends').choices(['pq-only', 'hybrid', 'either']).default('either'))
   .option('--recovery-threshold <n>', 'guardian signatures needed for recovery', '2')
   .option('--recovery-delay <dur>', 'recovery timelock (e.g. 10m, 24h)', '10m')
-  .option('--fund <xlm>', 'XLM to move from the operator into the account', '200')
+  .option('--fund <xlm>', 'XLM to move from the operator into the account (default: 200 on testnet, 0 elsewhere)')
   .option('--wasm-hash <hex>', 'reuse an already uploaded WASM')
+  .option('--confirm-mainnet', 'required to deploy on mainnet (spends real XLM)')
   .action(async (o) => {
     const k = ctx(false);
     const ks = k.keystore;
     const operator = ks.operatorKeypair();
-    await k.chain.fund(operator.publicKey()).catch(() => {});
+    if (k.chain.isMainnet && !o.confirmMainnet) {
+      throw new Error('mainnet deploy spends real XLM and creates a live account: re-run with --confirm-mainnet');
+    }
+    const info = await k.chain.assertProtocol();
+    console.log(c.dim(`${k.network}: protocol ${info.protocolVersion} via ${info.rpcUrl}`));
+    o.fund ??= k.chain.net.friendbot ? '200' : '0';
+    if (k.chain.net.friendbot) await k.chain.fund(operator.publicKey()).catch(() => {});
+    else if (!(await k.chain.accountExists(operator.publicKey()))) {
+      throw new Error(`operator ${operator.publicKey()} does not exist on ${k.network}: fund it with XLM first`);
+    }
     let wasmHash = o.wasmHash ? Buffer.from(o.wasmHash, 'hex') : null;
     if (!wasmHash) {
       console.log(c.dim('uploading contract WASM…'));
@@ -269,13 +288,22 @@ const agent = program.command('agent').description('delegate, inspect and revoke
 
 agent
   .command('create <label>')
-  .description('generate an agent key pair in the keystore (and fund it on testnet)')
-  .action(async (label) => {
+  .description('generate an agent key pair in the keystore (friendbot-funded on testnet)')
+  .option('--fund <xlm>', 'off testnet: create the agent account with this much XLM from the operator (agents pay their own tx fees)')
+  .action(async (label, o) => {
     const k = ctx(false);
     const kp = k.keystore.addAgent(label);
     k.keystore.save();
-    if (k.chain.net.friendbot) await k.chain.fund(kp.publicKey());
     console.log(`${c.green('✔')} agent ${label}: ${kp.publicKey()}`);
+    if (k.chain.net.friendbot) await k.chain.fund(kp.publicKey());
+    else if (await k.chain.accountExists(kp.publicKey())) console.log(c.dim('  account already exists on-chain'));
+    else if (o.fund) {
+      const res = await k.chain.createAccount(k.keystore.operatorKeypair(), kp.publicKey(), o.fund);
+      console.log(c.dim(`  created with ${o.fund} XLM from the operator (tx ${res.hash})`));
+      recordTx(`create agent account ${label} (${o.fund} XLM)`, res.hash, k.network);
+    } else {
+      console.log(c.yellow(`  the agent submits its own payments, so it needs an on-chain account: re-run with --fund 2`));
+    }
   });
 
 const policyOptions = (cmd) =>

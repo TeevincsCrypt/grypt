@@ -30,7 +30,7 @@ import {
   nativeToScVal,
   scValToNative,
 } from '@stellar/stellar-sdk';
-import { NETWORKS } from './constants.js';
+import { NETWORKS, rpcUrlFor } from './constants.js';
 import { GryptError, raiseFrom } from './errors.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -58,9 +58,50 @@ export class Chain {
     this.net = NETWORKS[network];
     if (!this.net) throw new Error(`unknown network ${network}`);
     this.passphrase = this.net.passphrase;
-    this.server = new rpc.Server(rpcUrl || process.env.GRYPT_RPC_URL || this.net.rpcUrl, {
-      allowHttp: (rpcUrl || '').startsWith('http://'),
-    });
+    this.network = network;
+    this.rpcUrl = rpcUrl || rpcUrlFor(network);
+    this.server = new rpc.Server(this.rpcUrl, { allowHttp: this.rpcUrl.startsWith('http://') });
+  }
+
+  get isMainnet() {
+    return this.network === 'mainnet';
+  }
+
+  /** Passphrase and protocol version as reported by the RPC node. */
+  async networkInfo() {
+    const n = await this.server.getNetwork();
+    if (n.passphrase && n.passphrase !== this.passphrase) {
+      throw new Error(`RPC ${this.rpcUrl} serves "${n.passphrase}", expected ${this.network}`);
+    }
+    return { network: this.network, protocolVersion: Number(n.protocolVersion), minProtocol: this.net.minProtocol, rpcUrl: this.rpcUrl };
+  }
+
+  /** Throws unless the network runs a protocol with the host functions Grypt needs. */
+  async assertProtocol() {
+    const info = await this.networkInfo();
+    if (info.protocolVersion < info.minProtocol) {
+      throw new Error(
+        `${this.network} runs protocol ${info.protocolVersion}; Grypt needs protocol ${info.minProtocol} (ML-DSA host functions, CAP-87). Deploy once the network has upgraded.`,
+      );
+    }
+    return info;
+  }
+
+  /** Creates (and funds) a classic account from `funder` (needed on networks without friendbot). */
+  async createAccount(funder, destination, startingBalance) {
+    const tx = await this.build(funder.publicKey(), Operation.createAccount({ destination, startingBalance: String(startingBalance) }));
+    tx.sign(funder);
+    return this.send(tx, `create account ${destination}`);
+  }
+
+  /** True when the classic account exists on-chain. */
+  async accountExists(publicKey) {
+    try {
+      await this.server.getAccount(publicKey);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** Native XLM Stellar Asset Contract address on this network. */

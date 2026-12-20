@@ -1,4 +1,4 @@
 import { history } from '../dashboard/readmodel.js';
-import { ctx, handle, send } from './_shared.js';
+import { ctx, handle, networkOf, send } from './_shared.js';
 
-export default handle(async (_req, res) => send(res, 200, await history(ctx(), { readOnly: true }), { cache: 30 }));
+export default handle(async (req, res) => send(res, 200, await history(ctx(networkOf(req)), { readOnly: true }), { cache: 30 }));

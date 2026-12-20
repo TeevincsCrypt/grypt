@@ -16,6 +16,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
   loadContext,
+  NETWORK_NAMES,
   recordTx,
   agentPolicy,
   toUnits,
@@ -29,18 +30,25 @@ import {
   GryptError,
   jsonBig,
 } from '../sdk/index.js';
-import { overview as readOverview, history as readHistory } from './readmodel.js';
+import { overview as readOverview, history as readHistory, networks as readNetworks } from './readmodel.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, 'public');
 const port = Number(process.env.DASHBOARD_PORT ?? 4020);
 const host = process.env.DASHBOARD_HOST ?? '127.0.0.1';
 const token = process.env.DASHBOARD_TOKEN ?? crypto.randomBytes(16).toString('hex');
-const network = process.env.GRYPT_NETWORK ?? 'testnet';
+const defaultNetwork = process.env.GRYPT_NETWORK ?? 'testnet';
 // Read-only mode: no keystore access, no actions, no token (public view).
 const readOnly = /^(1|true|yes)$/i.test(process.env.DASHBOARD_READONLY ?? '');
 
-const ctx = () => loadContext({ network });
+// The UI can switch networks; each network has its own deployment record
+// (deployments/<network>.json) and keystore (.grypt/[<network>/]keystore.json).
+const ctx = (network) => loadContext({ network, requireAccount: false });
+const networkOf = (url) => {
+  const n = url.searchParams.get('network') || defaultNetwork;
+  if (!NETWORK_NAMES.includes(n)) throw new Error(`unknown network "${n}"`);
+  return n;
+};
 
 const json = (v) => JSON.stringify(v, jsonBig);
 
@@ -48,11 +56,12 @@ const json = (v) => JSON.stringify(v, jsonBig);
 // read models
 // ---------------------------------------------------------------------------
 
-let historyCache = { at: 0, data: null };
-async function history() {
-  if (Date.now() - historyCache.at < 8000 && historyCache.data) return historyCache.data;
-  const data = await readHistory(ctx(), { readOnly });
-  historyCache = { at: Date.now(), data };
+const historyCache = new Map(); // network -> {at, data}
+async function history(network) {
+  const hit = historyCache.get(network);
+  if (hit && Date.now() - hit.at < 8000) return hit.data;
+  const data = await readHistory(ctx(network), { readOnly });
+  historyCache.set(network, { at: Date.now(), data });
   return data;
 }
 
@@ -83,6 +92,11 @@ const actions = {
     const kp = k.keystore.addAgent(b.label);
     k.keystore.save();
     if (k.chain.net.friendbot) await k.chain.fund(kp.publicKey()).catch(() => {});
+    else if (Number(b.fund) > 0 && !(await k.chain.accountExists(kp.publicKey()))) {
+      // No friendbot: the operator creates the agent's account (agents pay their own fees).
+      const res = await k.chain.createAccount(k.keystore.operatorKeypair(), kp.publicKey(), String(b.fund));
+      return { ...res, label: `created agent ${b.label} with ${b.fund} XLM`, address: kp.publicKey() };
+    }
     return { label: `created agent key ${b.label}`, address: kp.publicKey() };
   },
   async 'agent.grant'(k, b) {
@@ -164,16 +178,19 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url.pathname.startsWith('/api/')) {
       if (!readOnly && req.headers['x-grypt-token'] !== token) return send(res, 401, { error: 'missing or invalid dashboard token' });
-      if (req.method === 'GET' && url.pathname === '/api/overview') return send(res, 200, await readOverview(ctx(), { readOnly }));
-      if (req.method === 'GET' && url.pathname === '/api/history') return send(res, 200, await history());
+      if (req.method === 'GET' && url.pathname === '/api/networks') return send(res, 200, await readNetworks({ readOnly, defaultNetwork }));
+      const network = networkOf(url);
+      if (req.method === 'GET' && url.pathname === '/api/overview') return send(res, 200, await readOverview(ctx(network), { readOnly }));
+      if (req.method === 'GET' && url.pathname === '/api/history') return send(res, 200, await history(network));
       const m = /^\/api\/action\/([\w.]+)$/.exec(url.pathname);
       if (req.method === 'POST' && readOnly && m?.[1] !== 'agent.canPay') return send(res, 403, { error: 'read-only dashboard: run `npm run dashboard` locally to sign actions' });
       if (req.method === 'POST' && m && actions[m[1]]) {
-        const k = ctx();
+        const k = ctx(network);
         const body = await readBody(req);
+        if (!k.client && m[1] !== 'agent.create') throw new Error(`no Grypt account on ${network} yet: deploy one with \`grypt -n ${network} init --confirm-mainnet\``);
         const out = await actions[m[1]](k, body);
         if (out.hash) recordTx(out.label, out.hash, network);
-        historyCache.at = 0;
+        historyCache.delete(network);
         console.log(`[dashboard] ${m[1]} → ${out.label}${out.hash ? ' ' + out.hash : ''}`);
         const { events: _e, returnValue: _r, ...slim } = out;
         return send(res, 200, slim);
@@ -197,6 +214,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`[dashboard] Grypt control plane (${network})`);
+  console.log(`[dashboard] Grypt control plane (default network: ${defaultNetwork}; switch in the UI)`);
   console.log(readOnly ? `[dashboard] read-only view on http://${host}:${port}/app/` : `[dashboard] open http://${host}:${port}/app/?token=${token}`);
 });

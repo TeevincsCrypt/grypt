@@ -3,7 +3,7 @@
 
 import fs from 'node:fs';
 import { Keypair } from '@stellar/stellar-sdk';
-import { fetchEvents, buildTimeline, loadTimelineArchive, mergeTimelines } from '../sdk/index.js';
+import { fetchEvents, buildTimeline, loadTimelineArchive, mergeTimelines, loadContext, NETWORK_NAMES } from '../sdk/index.js';
 
 const keyOf = (secret) => Keypair.fromSecret(secret).publicKey();
 
@@ -12,6 +12,7 @@ const keyOf = (secret) => Keypair.fromSecret(secret).publicKey();
  * included and labels come from on-chain data only.
  */
 export async function overview(k, { readOnly = false } = {}) {
+  if (!k.client) return undeployed(k, { readOnly });
   const [status, balance, limit, usage, velocityUsage] = await Promise.all([
     k.client.status(),
     k.client.balance(k.token),
@@ -22,6 +23,7 @@ export async function overview(k, { readOnly = false } = {}) {
   const ks = k.keystore;
   const onchainLabels = Object.fromEntries(status.agents.map((r) => [r.delegation.agent, r.delegation.policy.label]));
   return {
+    deployed: true,
     readOnly,
     network: k.network,
     explorer: k.chain.net.explorer,
@@ -51,6 +53,7 @@ export async function overview(k, { readOnly = false } = {}) {
 
 /** Labelled audit timeline (newest first), rebuilt from chain events. */
 export async function history(k, { readOnly = false } = {}) {
+  if (!k.client) return [];
   const events = await fetchEvents(k.client, { startLedger: k.deployment?.startLedger });
   const policyLabels = new Map();
   for (const e of events) {
@@ -61,4 +64,57 @@ export async function history(k, { readOnly = false } = {}) {
   // written by scripts/snapshot-history.js.
   const live = buildTimeline(events, { agentLabel });
   return mergeTimelines(loadTimelineArchive(k.network), live).reverse();
+}
+
+async function protocolOf(chain) {
+  try {
+    return await chain.networkInfo();
+  } catch (e) {
+    return { network: chain.network, protocolVersion: null, minProtocol: chain.net.minProtocol, rpcUrl: chain.rpcUrl, error: e.message };
+  }
+}
+
+/**
+ * State of a network with no Grypt account yet: whether its protocol can run
+ * Grypt (ML-DSA host functions) and, locally, whether keys are ready to deploy.
+ */
+export async function undeployed(k, { readOnly = false } = {}) {
+  const info = await protocolOf(k.chain);
+  const ks = k.keystore;
+  let operator = null;
+  if (!readOnly && ks.operator) {
+    const pub = keyOf(ks.operator);
+    operator = { address: pub, exists: await k.chain.accountExists(pub) };
+  }
+  return {
+    deployed: false,
+    readOnly,
+    network: k.network,
+    explorer: k.chain.net.explorer,
+    protocol: info,
+    ready: info.protocolVersion != null && info.protocolVersion >= info.minProtocol,
+    local: readOnly ? null : { hasKeys: ks.approvers.length > 0, keystore: ks.file, operator },
+  };
+}
+
+/** Every network with its deployment status (for the network switcher). */
+export async function networks({ readOnly = false, defaultNetwork = 'testnet' } = {}) {
+  return Promise.all(
+    NETWORK_NAMES.map(async (name) => {
+      const k = loadContext({ network: name, requireAccount: false });
+      const info = await protocolOf(k.chain);
+      return {
+        name,
+        default: name === defaultNetwork,
+        deployed: !!k.client,
+        contractId: k.client?.contractId ?? null,
+        explorer: k.chain.net.explorer,
+        protocolVersion: info.protocolVersion,
+        minProtocol: info.minProtocol,
+        ready: info.protocolVersion != null && info.protocolVersion >= info.minProtocol,
+        error: info.error ?? null,
+        ...(readOnly ? {} : { hasKeys: k.keystore.approvers.length > 0 }),
+      };
+    }),
+  );
 }

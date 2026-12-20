@@ -13,7 +13,6 @@
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
     <symbol id="i-agents" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></symbol>
     <symbol id="i-pay" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></symbol>
     <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
@@ -37,7 +36,7 @@
   <div class="shell">
     <aside class="side">
       <a class="brand" href="/" title="Grypt home">
-        <span class="brand-mark"><svg><use href="#i-logo"/></svg></span>grypt
+        <img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="20" />grypt
       </a>
 
       <div class="acct">
@@ -47,6 +46,11 @@
           <div class="acct-v" id="acct-id">loading…</div>
         </div>
         <a id="acct-link" target="_blank" rel="noopener" title="Open in explorer"><svg class="i"><use href="#i-ext"/></svg></a>
+      </div>
+
+      <div class="netswitch" id="netswitch" role="group" aria-label="Network">
+        <button data-net="testnet">Testnet<i></i></button>
+        <button data-net="mainnet">Mainnet<i></i></button>
       </div>
 
       <nav class="nav" id="nav">
@@ -128,6 +132,9 @@
         </label>
         <label id="new-agent-label"><span>New agent label</span>
           <input name="newLabel" placeholder="research-bot" />
+        </label>
+        <label id="fund-agent-label" title="No friendbot off testnet: the operator creates the agent's account so it can pay its own fees">Fund new agent (XLM)
+          <input name="fundXlm" inputmode="decimal" value="2" />
         </label>
       </div>
       <div class="fr">

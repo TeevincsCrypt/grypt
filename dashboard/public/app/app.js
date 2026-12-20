@@ -6,9 +6,13 @@
 const params = new URLSearchParams(location.search);
 if (params.get('token')) {
   sessionStorage.setItem('grypt-token', params.get('token'));
-  history.replaceState(null, '', location.pathname + location.hash);
+  history.replaceState(null, '', location.pathname + (params.get('network') ? `?network=${params.get('network')}` : '') + location.hash);
 }
 const TOKEN = sessionStorage.getItem('grypt-token') ?? '';
+const NETWORKS = ['testnet', 'mainnet'];
+let NETWORK = NETWORKS.includes(params.get('network')) ? params.get('network') : localStorage.getItem('grypt-network') ?? 'testnet';
+if (!NETWORKS.includes(NETWORK)) NETWORK = 'testnet';
+let networkInfo = [];
 
 // ---------------------------------------------------------------------------
 // helpers
@@ -81,10 +85,12 @@ const setPref = (k, v) => {
 // ---------------------------------------------------------------------------
 
 async function api(path, body) {
-  const res = await fetch(path, {
+  const sep = path.includes('?') ? '&' : '?';
+  const url = path === '/api/networks' ? path : `${path}${sep}network=${NETWORK}`;
+  const res = await fetch(url, {
     method: body ? 'POST' : 'GET',
     headers: { 'x-grypt-token': TOKEN, ...(body ? { 'content-type': 'application/json' } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
+    body: body ? JSON.stringify({ network: NETWORK, ...body }) : undefined,
   });
   const data = await res.json().catch(() => ({ error: res.statusText }));
   if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
@@ -156,8 +162,9 @@ function setView(v) {
   view = VIEWS[v] ? v : 'agents';
   $$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === view));
   const cfg = VIEWS[view];
-  $('#title').textContent = cfg.title;
-  const showTb = !!cfg.group;
+  const live = state?.deployed !== false;
+  $('#title').textContent = live ? cfg.title : `Set up ${NETWORK}`;
+  const showTb = !!cfg.group && live;
   $('#toolbar').hidden = !showTb;
   if (showTb) {
     let filters = cfg.filter;
@@ -183,8 +190,113 @@ document.addEventListener('keydown', (e) => {
   if (e.key === '/' && document.activeElement.tagName !== 'INPUT') (e.preventDefault(), $('#q').focus());
 });
 
+function renderNetSwitch() {
+  $$('#netswitch [data-net]').forEach((b) => {
+    const n = b.dataset.net;
+    b.classList.toggle('on', n === NETWORK);
+    const info = networkInfo.find((x) => x.name === n);
+    const dot = $('i', b);
+    dot.className = info ? (info.deployed ? 'ok' : info.ready ? 'idle' : 'off') : '';
+    b.title = !info
+      ? n
+      : info.deployed
+        ? `${n}: Grypt account ${info.contractId}`
+        : info.protocolVersion == null
+          ? `${n}: RPC unreachable`
+          : `${n}: protocol ${info.protocolVersion}, ${info.ready ? 'ready to deploy' : `Grypt needs protocol ${info.minProtocol}`}; no account deployed yet`;
+  });
+}
+
+function switchNetwork(n) {
+  if (n === NETWORK || !NETWORKS.includes(n)) return;
+  NETWORK = n;
+  localStorage.setItem('grypt-network', n);
+  const u = new URL(location.href);
+  u.searchParams.set('network', n);
+  history.replaceState(null, '', u.pathname + u.search + u.hash);
+  state = null;
+  timeline = [];
+  closeDrawer();
+  $('#body').innerHTML = `<div class="skeleton">Loading ${esc(n)} from Soroban RPC…</div>`;
+  renderNetSwitch();
+  refresh();
+}
+$$('#netswitch [data-net]').forEach((b) => b.addEventListener('click', () => switchNetwork(b.dataset.net)));
+
+function renderUndeployedShell() {
+  const s = state;
+  document.body.classList.toggle('readonly', !!s.readOnly);
+  document.body.classList.add('undeployed');
+  $('#acct-net').textContent = `${s.network[0].toUpperCase()}${s.network.slice(1)} · not deployed`;
+  $('#acct-id').textContent = 'no account yet';
+  $('#acct-id').title = '';
+  $('#acct-link').removeAttribute('href');
+  $('#freeze-btn').hidden = true;
+  $('#unfreeze-btn').hidden = true;
+  ['#n-agents', '#n-payments', '#n-activity', '#n-recovery'].forEach((id) => ($(id).textContent = ''));
+  $('#side-agents').innerHTML = `<p class="side-note">Deploy a Grypt account on ${esc(s.network)} to delegate agents.</p>`;
+  $('#signer-list').innerHTML = '';
+  $('#signer-list').dataset.sig = '';
+  const p = s.protocol ?? {};
+  const dot = p.protocolVersion == null ? 'var(--red)' : s.ready ? 'var(--green)' : 'var(--amber)';
+  $('#stats').innerHTML = [
+    `<span class="stat"><span class="live" style="background:${dot}"></span>${esc(s.network)}</span>`,
+    p.protocolVersion != null ? `<span class="stat">Protocol <b>${esc(p.protocolVersion)}</b></span>` : `<span class="stat">RPC unreachable</span>`,
+    `<span class="stat">Grypt needs <b>${esc(p.minProtocol ?? 30)}+</b></span>`,
+  ].join('');
+  $('#banners').innerHTML = '';
+  $('#banners').style.cssText = '';
+  $('#side-note').innerHTML = `Switch to testnet for the live demo account. <a href="https://github.com/TeevincsCrypt/grypt#mainnet" target="_blank" rel="noopener">Mainnet guide</a>`;
+}
+
+function undeployedView() {
+  const s = state;
+  const p = s.protocol ?? {};
+  const net = s.network;
+  const flag = net === 'mainnet' ? ' --confirm-mainnet' : '';
+  let status;
+  if (p.protocolVersion == null) {
+    status = `<div class="verdict no"><b>RPC unreachable</b> · ${esc(p.error ?? '')} <span class="mono">${esc(p.rpcUrl ?? '')}</span></div>`;
+  } else if (s.ready) {
+    status = `<div class="verdict ok"><b>Ready</b> · ${esc(net)} runs protocol ${esc(p.protocolVersion)}, which includes the ML-DSA host functions Grypt verifies signatures with.</div>`;
+  } else {
+    status = `<div class="verdict no"><b>Not yet</b> · ${esc(net)} runs protocol ${esc(p.protocolVersion)}. Grypt needs protocol ${esc(p.minProtocol)} (CAP-87 ML-DSA host functions); deploys unlock once validators vote the upgrade in.</div>`;
+  }
+  const local = s.local;
+  const op = local?.operator;
+  const steps = [
+    [`Create ${net} keys (kept apart from the testnet demo keys)`, `GRYPT_OPERATOR_SECRET=S… npx grypt -n ${net} keys init`, local ? (local.hasKeys ? `done: ${local.keystore}` : 'not yet') : null],
+    ['Fund the operator with real XLM (fees plus what you move in)', op ? `operator ${op.address}` : 'send XLM to the operator address that keys init prints', op ? (op.exists ? 'account found on-chain' : 'not funded yet') : null],
+    ['Deploy the account (checks the protocol first)', `npx grypt -n ${net} init${flag} --fund 50`, null],
+    ['Delegate to an agent', `npx grypt -n ${net} agent create research-bot --fund 2
+npx grypt -n ${net} agent grant research-bot --max-per-tx 1 --daily 10 --total 50 --to G…`, null],
+  ];
+  const stepHtml = steps
+    .map(([t, cmd, st]) => `<li><div><b>${esc(t)}</b>${st ? ` <span class="tag ${/done|found/.test(st) ? 'blue' : ''}">${esc(st)}</span>` : ''}</div><pre class="cmd">${esc(cmd)}</pre></li>`)
+    .join('');
+  const after = s.readOnly
+    ? `After deploying, commit <code>deployments/${esc(net)}.json</code> and redeploy this site; the ${esc(net)} view then shows the live account.`
+    : `Refresh after <code>init</code>: the dashboard picks up <code>deployments/${esc(net)}.json</code> automatically.`;
+  const note = net === 'mainnet' ? 'Mainnet uses real XLM, so the account is deployed by its owner with their own funded keys, never by this public site.' : '';
+  return `<div class="grid2">
+    <section class="panel wide">
+      <h3>No Grypt account on ${esc(net)} yet</h3>
+      <p class="sub">The contract, SDK, CLI and this dashboard all support ${esc(net)}. ${note}</p>
+      ${status}
+    </section>
+    <section class="panel wide">
+      <h3>Deploy in four steps</h3>
+      <p class="sub">Run these from a clone of the repo. Signing stays on your machine.</p>
+      <ol class="steps">${stepHtml}</ol>
+      <p class="hint" style="margin-top:12px">${after}</p>
+    </section>
+  </div>`;
+}
+
 function renderShell() {
   const s = state;
+  if (!s.deployed) return renderUndeployedShell();
+  document.body.classList.remove('undeployed');
   document.body.classList.toggle('readonly', !!s.readOnly);
   $('#acct-net').textContent = `${s.network[0].toUpperCase()}${s.network.slice(1)}${s.readOnly ? ' · read-only' : ' · signing'}`;
   $('#acct-id').textContent = short(s.contractId);
@@ -221,6 +333,7 @@ function renderShell() {
   const banners = [];
   if (frozen) banners.push(`<div class="banner frozen">${icon('snow')}<span><b>Account frozen</b>: ${esc(s.freeze.reason)}. Every agent and human spend is refused until an admin quorum unfreezes it.</span></div>`);
   if (s.pending) banners.push(`<div class="banner frozen">${icon('recovery')}<span><b>Recovery pending</b>: guardians proposed a new approver set. Any single approver can cancel during the timelock. <a href="#recovery"><u>Review</u></a></span></div>`);
+  if (s.network === 'mainnet' && !s.readOnly) banners.push(`<div class="banner frozen">${icon('key')}<span><b>Mainnet</b>: every action here signs with your keys and moves real XLM.</span></div>`);
   if (s.readOnly) banners.push(`<div class="banner">${icon('key')}<span>Public read-only view of a live testnet account; every value is read from Soroban RPC. Signing runs locally with <code>npm run dashboard</code>, so approver ML-DSA keys never leave the operator's machine.</span></div>`);
   $('#banners').innerHTML = banners.join('');
   $('#banners').style.cssText = banners.length ? 'display:flex;flex-direction:column;gap:8px;padding:12px 0' : '';
@@ -259,6 +372,10 @@ function column({ key, name, color, items, total, drop }) {
 function renderBody() {
   if (!state) return;
   const body = $('#body');
+  if (!state.deployed) {
+    body.innerHTML = undeployedView();
+    return;
+  }
   if (view === 'agents') body.innerHTML = agentsBoard();
   else if (view === 'payments') body.innerHTML = paymentsBoard();
   else if (view === 'activity') body.innerHTML = activityBoard();
@@ -833,6 +950,7 @@ function openDelegate(agent) {
     const v = sel.value;
     const lbl = $('#new-agent-label', f);
     lbl.hidden = v !== '__new' && v !== '__addr';
+    $('#fund-agent-label', f).hidden = v !== '__new' || NETWORK === 'testnet';
     $('span', lbl).textContent = v === '__addr' ? 'Agent address (G… or C…)' : 'New agent label';
     f.newLabel.placeholder = v === '__addr' ? 'G…' : 'research-bot';
   };
@@ -850,7 +968,7 @@ function openDelegate(agent) {
     try {
       if (target === '__new') {
         const label = f.newLabel.value.trim() || f.label.value.trim();
-        const created = await act('agent.create', { label }, btn);
+        const created = await act('agent.create', { label, fund: NETWORK === 'testnet' ? 0 : f.fundXlm.value.trim() }, btn);
         target = created.address;
       } else if (target === '__addr') target = f.newLabel.value.trim();
       await act(
@@ -881,6 +999,15 @@ function openDelegate(agent) {
 // ---------------------------------------------------------------------------
 
 async function refresh() {
+  if (!networkInfo.length) {
+    api('/api/networks')
+      .then((n) => {
+        networkInfo = n;
+        renderNetSwitch();
+      })
+      .catch(() => {});
+  }
+  const net = NETWORK;
   const [o, h] = await Promise.allSettled([api('/api/overview'), api('/api/history')]);
   if (o.status === 'fulfilled') state = o.value;
   else {
@@ -890,6 +1017,7 @@ async function refresh() {
     toast('Could not load account', hint, 'bad', 20000);
     return;
   }
+  if (net !== NETWORK) return; // switched networks while loading
   if (h.status === 'fulfilled') timeline = h.value;
   renderShell();
   const openAgentId = $('#drawer').dataset.agent;
@@ -898,6 +1026,7 @@ async function refresh() {
   if (openAgentId && $('#drawer').classList.contains('on')) openAgent(openAgentId);
 }
 
+renderNetSwitch();
 refresh();
 setInterval(refresh, 20000);
 setInterval(() => {

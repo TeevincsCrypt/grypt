@@ -17,7 +17,7 @@
 </head>
 <body>
   <header class="nav">
-    <a class="brand" href="/"><span class="mark"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>grypt</a>
+    <a class="brand" href="/"><img class="brand-logo" src="/assets/logo.svg" alt="" width="33" height="22" />grypt</a>
     <nav class="links">
       <a href="#how">How it works</a>
       <a href="#features">Features</a>
@@ -30,7 +30,7 @@
 
   <main>
     <section class="hero">
-      <div class="eyebrow"><span class="pulse-dot"></span>Live on Stellar testnet · Protocol 30 ML-DSA</div>
+      <div class="eyebrow"><span class="pulse-dot"></span>Live on Stellar testnet · mainnet-ready · ML-DSA (Protocol 30)</div>
       <h1>Give AI agents a budget,<br /><span>not your keys.</span></h1>
       <p class="lede">Grypt is a quantum-resistant Soroban smart account. Humans approve with ML-DSA keys; agents get a narrow, revocable spending policy, and pay over plain transfers, x402 and MPP. Every action lands on-chain.</p>
       <div class="cta">
@@ -105,7 +105,7 @@
         <h2>A real account, not a demo wallet.</h2>
       </div>
       <div class="features">
-        <article><span class="ic" style="--c:#3b3ff5">◆</span><h3>Post-quantum approvers</h3><p>ML-DSA signatures verified on-chain through Protocol 30 host functions (CAP-87), alone or hybrid with Ed25519, with a configurable policy per action class.</p></article>
+        <article><span class="ic" style="--c:#4f7dff">◆</span><h3>Post-quantum approvers</h3><p>ML-DSA signatures verified on-chain through Protocol 30 host functions (CAP-87), alone or hybrid with Ed25519, with a configurable policy per action class.</p></article>
         <article><span class="ic" style="--c:#a855f7">▲</span><h3>Policy-bound agents</h3><p>Per-tx, daily and lifetime caps, payment-count limits, expiry, recipient whitelists, allowed assets and payment types. Modify or revoke instantly.</p></article>
         <article><span class="ic" style="--c:#22c55e">●</span><h3>Agentic payments</h3><p>Real settlement over transfer, x402 (exact scheme), MPP charge and MPP session vouchers, with a receipt for every payment.</p></article>
         <article><span class="ic" style="--c:#ef4444">■</span><h3>Emergency controls</h3><p>Any single approver can freeze the account or revoke an agent. Account-wide spending limits and velocity controls cap the blast radius.</p></article>
@@ -151,6 +151,7 @@ console.log(res.status, res.payment.protocol); <span class="c">// 200 'x402'</sp
       <div class="sec-head">
         <p class="kicker">Verify it yourself</p>
         <h2>Testnet deployment</h2>
+        <p class="sub">Mainnet works the same way: switch networks in the dashboard, or run <code class="inline">grypt -n mainnet init --confirm-mainnet</code> with your own funded keys. The tools check that the network runs protocol 30 before deploying.</p>
       </div>
       <div class="ids">
         <div><span>Grypt account</span><a class="mono" href="https://stellar.expert/explorer/testnet/contract/CASBK7VRJRHI5ESUUREHPOBKTOAFMFMNLI2BOWG4VI3GA2U5P7PUAGPZ" target="_blank" rel="noopener">CASBK7VRJRHI5ESUUREHPOBKTOAFMFMNLI2BOWG4VI3GA2U5P7PUAGPZ</a></div>

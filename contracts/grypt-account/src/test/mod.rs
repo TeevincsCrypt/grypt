@@ -7,12 +7,15 @@
 //! * `limits`   – account-level limits, velocity and escalation.
 //! * `recovery` – guardian recovery with timelock and cancellation.
 //! * `sessions` – MPP session lifecycle.
+//! * `js_interop` – signatures from the JS SDK verify on the Soroban host.
 
 mod helpers;
+mod js_fixture;
 
 mod agents;
 mod auth;
 mod cap71;
+mod js_interop;
 mod limits;
 mod recovery;
 mod sessions;

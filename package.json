@@ -1,0 +1,32 @@
+{
+  "name": "grypt",
+  "version": "1.0.0",
+  "description": "Grypt: quantum-resistant Stellar smart account with policy-bound AI agent delegation",
+  "license": "Apache-2.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "grypt": "cli/grypt.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js"
+  },
+  "scripts": {
+    "build:contract": "stellar contract build --package grypt-account && node scripts/copy-wasm.js",
+    "test:contract": "cargo test -p grypt-account",
+    "test:sdk": "node --test sdk/test/*.test.js",
+    "grypt": "node cli/grypt.js",
+    "merchant": "node agent/merchant.js",
+    "agent": "node agent/agent.js",
+    "dashboard": "node dashboard/server.js",
+    "demo": "node scripts/demo.js"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.8.0",
+    "@stellar/stellar-sdk": "17.5.0",
+    "commander": "^14.0.3"
+  }
+}

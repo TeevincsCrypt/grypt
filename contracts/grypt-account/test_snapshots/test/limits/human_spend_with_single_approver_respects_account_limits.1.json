@@ -960,7 +960,7 @@
               "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM",
               "key": {
                 "ledger_key_nonce": {
-                  "nonce": "19"
+                  "nonce": "18"
                 }
               },
               "durability": "temporary",

@@ -6,6 +6,7 @@
 // own key. Every on-chain action prints its transaction and explorer link and
 // is labelled [HUMAN] or [AGENT].
 
+import '../sdk/env.js';
 import fs from 'node:fs';
 import { Command, Option } from 'commander';
 import { Keypair } from '@stellar/stellar-sdk';
@@ -547,7 +548,7 @@ program
     const timeline = buildTimeline(events, { agentLabel: (a) => k.keystore.agentLabel(a) });
     if (program.opts().json) return console.log(JSON.stringify(timeline, jsonBig, 2));
     for (const t of timeline.slice(-Number(o.limit))) {
-      const tag = t.initiator === 'agent' ? AGENT : t.initiator === 'human' ? HUMAN : c.yellow('[ANYONE]');
+      const tag = t.initiator === 'agent' ? AGENT : t.initiator === 'human' ? HUMAN : c.yellow(/guardian/.test(t.by ?? '') ? '[GUARDIANS]' : '[ANYONE]');
       console.log(`${c.dim(t.at?.slice(0, 19) ?? '')} ${tag} ${t.summary}${t.by ? c.dim(` — ${t.by}`) : ''}`);
       console.log(c.dim(`    ledger ${t.ledger} tx ${t.txHash}`));
     }

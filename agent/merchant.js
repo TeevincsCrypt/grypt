@@ -18,6 +18,7 @@
 // Env: MERCHANT_SECRET (else .grypt/merchant.json is created and funded),
 //      MERCHANT_PORT (4021), GRYPT_NETWORK (testnet), GROQ_API_KEY (optional).
 
+import '../sdk/env.js';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

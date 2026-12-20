@@ -8,6 +8,7 @@
 // It binds to loopback and every API call must carry the per-launch token
 // printed at startup (blocks cross-site requests from other pages).
 
+import '../sdk/env.js';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

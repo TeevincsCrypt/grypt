@@ -19,7 +19,7 @@ export async function groqChat(messages, { tools, maxTokens = 1024, temperature 
     headers: {
       'content-type': 'application/json',
       // In sandboxes with an injecting proxy the placeholder is replaced.
-      authorization: `Bearer ${process.env.GROQ_API_KEY ?? 'gsk_placeholder'}`,
+      authorization: `Bearer ${process.env.GROQ_API_KEY || 'gsk_placeholder'}`,
     },
     body: JSON.stringify({
       model: MODEL,

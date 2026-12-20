@@ -13,6 +13,7 @@
 // Options: --agent <label|G...>  --merchant <url>  --task <text>  --no-llm
 //          --max-steps <n>  --network <name>
 
+import '../sdk/env.js';
 import { pathToFileURL } from 'node:url';
 import { Command } from 'commander';
 import { loadContext, GryptPayer, PaymentDenied, fmtAmount, kindsToNames, short } from '../sdk/index.js';

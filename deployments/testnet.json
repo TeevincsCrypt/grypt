@@ -1,0 +1,64 @@
+{
+  "network": "testnet",
+  "contractId": "CASBK7VRJRHI5ESUUREHPOBKTOAFMFMNLI2BOWG4VI3GA2U5P7PUAGPZ",
+  "wasmHash": "28a6803258daa6f184c87c9390071ee380814e4bbdefb0c4a937297c70df4744",
+  "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "tokenSymbol": "XLM",
+  "operator": "GBY3GDD4D75U44DBKCJQCKPBGBPELJM4PG43EVTKXUPFG4V7SNV3UJZM",
+  "deployTx": "4cbca5d2ea576e4d9c70fa827da4487c556f4d5f9af843b4ba1375cb38be3356",
+  "startLedger": 6347115,
+  "deployedAt": "2026-12-20T09:33:52.538Z",
+  "transactions": [
+    {
+      "label": "deploy Grypt account",
+      "hash": "4cbca5d2ea576e4d9c70fa827da4487c556f4d5f9af843b4ba1375cb38be3356",
+      "at": "2026-12-20T09:33:52.540Z"
+    },
+    {
+      "label": "fund account 200 XLM",
+      "hash": "15556c9f2a686dd0a8c62c04590e755d52347a61171f82d8b20c9ede89417399",
+      "at": "2026-12-20T09:33:56.905Z"
+    },
+    {
+      "label": "grant agent research-bot (GBJP7…LJ3D) vundefined",
+      "hash": "6f5919c281f081d64d2747a7586e878d143985004402a2e62bc126342a99fe29",
+      "at": "2026-12-20T09:34:17.536Z"
+    },
+    {
+      "label": "agent research-bot paid 1.5 to GCOWS…UIGU (x402) receipt #1",
+      "hash": "a92cc5cce8e1b158b312e5c83ac2d4eed976d1ee7c0a163c3be4e9545a20594e",
+      "at": "2026-12-20T09:36:31.719Z"
+    },
+    {
+      "label": "account frozen: suspicious agent behaviour",
+      "hash": "8c8a31e4a4315ae3d89523893855fab4e76af3c0631befb88f378a8c5570f01f",
+      "at": "2026-12-20T09:36:41.635Z"
+    },
+    {
+      "label": "account unfrozen",
+      "hash": "bd62bc28fd0eb116e9da52bb8e156b7835c8c9c6489911165e303218a68774de",
+      "at": "2026-12-20T09:36:47.581Z"
+    },
+    {
+      "label": "account limit 50/tx, 100/1d",
+      "hash": "eef40b961b2cf6579f8b41e4ad1902360bdeed651b6b185701ba7744da4440d7",
+      "at": "2026-12-20T09:38:11.945Z"
+    },
+    {
+      "label": "velocity 30 payments / 1h",
+      "hash": "85e95d129a04f7f300f6c61b0d4cfa4411886732decc7aa1ab798b5634e4909f",
+      "at": "2026-12-20T09:38:17.141Z"
+    },
+    {
+      "label": "recovery initiated by guardians 0,1 — executable at 2026-12-20T09:43:21.000Z",
+      "hash": "d554d75541ef2f293cf6794e8ed8b3fe480ccc149cddbab937ce00e8bf14d349",
+      "at": "2026-12-20T09:38:22.309Z"
+    },
+    {
+      "label": "recovery cancelled",
+      "hash": "e78748f32bf398709a042594731226b3d04b03f05019a5a186abd7583a2b377b",
+      "at": "2026-12-20T09:38:27.124Z"
+    }
+  ],
+  "updatedAt": "2026-12-20T09:38:27.124Z"
+}

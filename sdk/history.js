@@ -17,7 +17,7 @@ import { kindsToNames, KIND_NAMES, SIG_MODE_NAMES, AGENT_STATUS } from './consta
  * (Public RPC nodes retain roughly the last 7 days of events; use an archive
  * RPC / indexer for older history.)
  */
-export async function fetchEvents(client, { startLedger, maxPages = 20 } = {}) {
+export async function fetchEvents(client, { startLedger, maxPages = 400 } = {}) {
   const server = client.chain.server;
   if (!startLedger) {
     const latest = await server.getLatestLedger();
@@ -31,7 +31,7 @@ export async function fetchEvents(client, { startLedger, maxPages = 20 } = {}) {
     try {
       res = await server.getEvents(req);
     } catch (e) {
-      // startLedger older than the node's retention window: retry from the oldest ledger
+      // startLedger outside the node's retention window: clamp to the oldest ledger
       const m = /ledger range: (\d+) -/.exec(e?.message ?? '');
       if (m && page === 0) {
         req = { startLedger: Number(m[1]), filters, limit: 200 };
@@ -39,7 +39,12 @@ export async function fetchEvents(client, { startLedger, maxPages = 20 } = {}) {
       } else throw e;
     }
     for (const e of res.events) {
-      const parsed = client.spec.parseEvent(e.topic, e.value);
+      let parsed;
+      try {
+        parsed = client.spec.parseEvent(e.topic, e.value);
+      } catch {
+        parsed = null;
+      }
       if (!parsed) continue;
       out.push({
         id: e.id,
@@ -50,10 +55,22 @@ export async function fetchEvents(client, { startLedger, maxPages = 20 } = {}) {
         data: parsed.data,
       });
     }
-    if (res.events.length < 200) break;
+    // RPC scans a bounded ledger range per request and always returns a
+    // cursor; keep paging until the cursor reaches the chain tip.
+    if (!res.cursor || cursorLedger(res.cursor) >= res.latestLedger) break;
+    if (res.events.length === 0 && req.cursor === res.cursor) break;
     req = { filters, cursor: res.cursor, limit: 200 };
   }
   return out;
+}
+
+/** Ledger sequence encoded in an RPC event cursor (TOID high 32 bits). */
+function cursorLedger(cursor) {
+  try {
+    return Number(BigInt(String(cursor).split('-')[0]) >> 32n);
+  } catch {
+    return Infinity;
+  }
 }
 
 /** Groups events into transactions and labels each with its initiator. */

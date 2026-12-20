@@ -4,8 +4,8 @@
 //!   approver ids, counters, freeze flag). It shares the contract's TTL.
 //! * **Persistent** storage holds per-entity records (approvers with their
 //!   large ML-DSA keys, delegations, usage counters, receipts, sessions).
-//!   Every read or write extends the entry's TTL so active accounts never get
-//!   archived.
+//!   Every read or write extends the entry's TTL (in small increments) so
+//!   active accounts stay live.
 
 use soroban_sdk::{contracttype, Address, Env, IntoVal, TryFromVal, Val, Vec};
 
@@ -15,8 +15,15 @@ use crate::types::{
 };
 
 const DAY_LEDGERS: u32 = 17_280; // ~5s ledgers
-pub const BUMP_THRESHOLD: u32 = 30 * DAY_LEDGERS;
-pub const BUMP_TO: u32 = 120 * DAY_LEDGERS;
+/// Entries touched by a call are extended when they are within a day of
+/// expiring…
+pub const BUMP_THRESHOLD: u32 = DAY_LEDGERS;
+/// …back up to a week. Increments stay small so no single caller (often an
+/// agent) is billed a large rent payment. Long-term retention of the shared
+/// code entry is an explicit, permissionless maintenance step
+/// (`ExtendFootprintTtl`, see `scripts/maintain.sh`); archived entries are
+/// restored automatically (Protocol 23+) if it is ever skipped.
+pub const BUMP_TO: u32 = 7 * DAY_LEDGERS;
 
 #[contracttype]
 #[derive(Clone)]
@@ -51,8 +58,13 @@ pub enum DataKey {
 // generic helpers
 // ---------------------------------------------------------------------------
 
+/// Extends the contract instance (not the large, shared code entry).
 pub fn bump_instance(env: &Env) {
-    env.storage().instance().extend_ttl(BUMP_THRESHOLD, BUMP_TO);
+    env.deployer().extend_ttl_for_contract_instance(
+        env.current_contract_address(),
+        BUMP_THRESHOLD,
+        BUMP_TO,
+    );
 }
 
 fn get_p<V: TryFromVal<Env, Val>>(env: &Env, key: &DataKey) -> Option<V> {

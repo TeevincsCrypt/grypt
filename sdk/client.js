@@ -220,7 +220,7 @@ export class GryptClient {
     const contractId = scValToNative(res.returnValue);
     // Approver ids are assigned 1..n in constructor order.
     approvers.forEach((a, i) => (a.id = i + 1));
-    return { contractId, hash: res.hash, explorer: res.explorer };
+    return { contractId, hash: res.hash, ledger: res.ledger, explorer: res.explorer };
   }
 
   // ---- generic invocation -----------------------------------------------
@@ -237,7 +237,17 @@ export class GryptClient {
       .setTimeout(60)
       .build();
     const sim = await this.chain.simulate(tx, fn);
-    return this.spec.funcResToNative(fn, sim.result.retval);
+    return this.decode(fn, sim.result.retval);
+  }
+
+  /** Decodes a return value, unwrapping `Result` (Ok/Err) wrappers. */
+  decode(fn, val) {
+    const r = this.spec.funcResToNative(fn, val);
+    if (r && typeof r === 'object' && typeof r.unwrapErr === 'function') {
+      if ('error' in r) raiseFrom(r.error?.message ?? 'contract error', fn);
+      return r.value;
+    }
+    return r;
   }
 
   /**
@@ -270,7 +280,7 @@ export class GryptClient {
     const res = await this.chain.prepareAndSend(finalTx, source, fn);
     return {
       ...res,
-      result: res.returnValue ? this.spec.funcResToNative(fn, res.returnValue) : undefined,
+      result: res.returnValue ? this.decode(fn, res.returnValue) : undefined,
     };
   }
 
@@ -433,7 +443,13 @@ export class GryptClient {
    * the delegated signer. The result is the x402 "exact" payload format: a
    * transaction XDR that any facilitator can re-source, simulate and submit.
    */
-  async buildPullPayment(agent, { token, to, amount, kind, reference, ttlLedgers = 60 }) {
+  async buildPullPayment(agent, { token, to, amount, kind, reference, ttlLedgers = 60, preflight = true }) {
+    // The host reports a failed __check_auth as a generic auth error, so
+    // evaluate the policy first to surface the precise reason.
+    if (preflight) {
+      const d = await this.canPay(agent.publicKey(), { token, to, amount, kind, reference });
+      if (!d.allowed) throw new GryptError(d.code, 'pull payment');
+    }
     const op = new Contract(token).call(
       'transfer',
       nativeToScVal(this.contractId, { type: 'address' }),

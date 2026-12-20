@@ -207,6 +207,7 @@ program
         tokenSymbol: 'XLM',
         operator: operator.publicKey(),
         deployTx: dep.hash,
+        startLedger: dep.ledger,
         deployedAt: new Date().toISOString(),
         transactions: [{ label: 'deploy Grypt account', hash: dep.hash, at: new Date().toISOString() }],
       },
@@ -281,7 +282,7 @@ function printAgent(k, r) {
   const label = k.keystore.agentLabel(d.agent);
   const status = AGENT_STATUS[d.status];
   const st = status === 'active' ? (r.usable_now ? c.green(status) : c.yellow(`${status} (outside validity window)`)) : c.red(status);
-  console.log(`   ${c.bold(p.label)} ${label ? c.dim(`[${label}]`) : ''} ${d.agent}  ${st}  v${d.version}`);
+  console.log(`   ${c.bold(p.label)} ${label && label !== p.label ? c.dim(`[${label}]`) : ''} ${d.agent}  ${st}  v${d.version}`);
   console.log(c.dim(`     policy ${Buffer.from(d.policy_hash).toString('hex').slice(0, 16)}… · types ${kindsToNames(p.payment_types).join(',')} · ${p.any_recipient ? 'any recipient' : `${p.recipients.length} whitelisted recipients`}${p.valid_until ? ` · expires ${new Date(Number(p.valid_until) * 1000).toISOString()}` : ''}${p.max_txs_per_day ? ` · ${p.max_txs_per_day} tx/day` : ''}`));
   for (const a of r.allowances) {
     console.log(`     ${short(a.token)}: ${fmtAmount(a.max_per_tx)}/tx · today ${fmtAmount(a.spent_today)} spent, ${fmtAmount(a.remaining_today)} left · lifetime ${fmtAmount(a.spent_total)} spent, ${fmtAmount(a.remaining_total)} left`);
@@ -515,7 +516,17 @@ recovery
   .action(async () => {
     const k = ctx();
     const [cfg, pending] = await Promise.all([k.client.read('get_recovery'), k.client.read('get_pending_recovery')]);
-    console.log(JSON.stringify({ config: cfg, pending }, jsonBig, 2));
+    if (program.opts().json) return console.log(JSON.stringify({ config: cfg, pending }, jsonBig, 2));
+    if (!cfg) return console.log('recovery not configured');
+    console.log(`guardians    ${cfg.threshold}-of-${cfg.guardian_labels.length}, timelock ${cfg.delay_secs}s, nonce ${cfg.nonce}`);
+    cfg.guardian_labels.forEach((l, i) => console.log(`   [${i}] ${l}  key ${short(Buffer.from(cfg.guardian_key_ids[i]).toString('hex'))}`));
+    if (!pending) return console.log('pending      none');
+    const at = Number(pending.executable_at);
+    const ready = at <= Date.now() / 1000;
+    console.log(`pending      digest ${short(Buffer.from(pending.digest).toString('hex'))} signed by guardians ${pending.guardians.join(',')}`);
+    console.log(`             ${ready ? c.green('executable now') : c.yellow(`executable at ${new Date(at * 1000).toISOString()}`)}`);
+    const levels = pending.request.approvers.map((a) => `${a.label} (${a.keys.tag}${a.keys.values[0]?.level ? ' ML-DSA-' + a.keys.values[0].level : ''})`);
+    console.log(`             new approvers: ${levels.join(', ')}; agents ${pending.request.revoke_agents ? 'revoked' : 'kept'}`);
   });
 
 recovery

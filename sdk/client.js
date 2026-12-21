@@ -29,6 +29,7 @@ import {
   inspectAuthEntry,
   nativeToScVal,
   scValToNative,
+  xdr,
 } from '@stellar/stellar-sdk';
 import { NETWORKS, rpcUrlFor } from './constants.js';
 import { GryptError, raiseFrom } from './errors.js';
@@ -39,6 +40,11 @@ export const DEFAULT_WASM = path.resolve(HERE, 'artifacts', 'grypt_account.wasm'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let cachedSpec = null;
+/** Sets the spec used by default (the browser build passes one, having no file access). */
+export function setDefaultSpec(spec) {
+  cachedSpec = spec;
+}
+
 /** Contract spec parsed from the bundled WASM (drives all value conversion). */
 export function loadSpec(wasmPath = DEFAULT_WASM) {
   if (!cachedSpec || wasmPath !== DEFAULT_WASM) {
@@ -54,13 +60,14 @@ export function loadSpec(wasmPath = DEFAULT_WASM) {
 // ---------------------------------------------------------------------------
 
 export class Chain {
-  constructor(network = 'testnet', { rpcUrl } = {}) {
+  constructor(network = 'testnet', { rpcUrl, friendbot } = {}) {
     this.net = NETWORKS[network];
     if (!this.net) throw new Error(`unknown network ${network}`);
     this.passphrase = this.net.passphrase;
     this.network = network;
     this.rpcUrl = rpcUrl || rpcUrlFor(network);
     this.server = new rpc.Server(this.rpcUrl, { allowHttp: this.rpcUrl.startsWith('http://') });
+    this.friendbot = friendbot ?? this.net.friendbot;
   }
 
   get isMainnet() {
@@ -90,8 +97,28 @@ export class Chain {
   /** Creates (and funds) a classic account from `funder` (needed on networks without friendbot). */
   async createAccount(funder, destination, startingBalance) {
     const tx = await this.build(funder.publicKey(), Operation.createAccount({ destination, startingBalance: String(startingBalance) }));
-    tx.sign(funder);
-    return this.send(tx, `create account ${destination}`);
+    return this.send(await this.signTx(tx, funder), `create account ${destination}`);
+  }
+
+  /**
+   * Signs a transaction envelope. `signer` is a Keypair, or a wallet signer
+   * `{ publicKey(), signTransaction(xdr, passphrase) => signedXdr }` (e.g. Freighter).
+   */
+  async signTx(tx, signer) {
+    if (typeof signer.signTransaction === 'function') {
+      const signed = await signer.signTransaction(tx.toXDR(), this.passphrase);
+      return TransactionBuilder.fromXDR(signed, this.passphrase);
+    }
+    tx.sign(signer);
+    return tx;
+  }
+
+  /** True when contract code with this hash (hex or bytes) is live on the network. */
+  async codeExists(wasmHash) {
+    const hash = typeof wasmHash === 'string' ? Buffer.from(wasmHash, 'hex') : Buffer.from(wasmHash);
+    const key = xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash }));
+    const res = await this.server.getLedgerEntries(key);
+    return (res.entries ?? []).length > 0;
   }
 
   /** True when the classic account exists on-chain. */
@@ -110,14 +137,16 @@ export class Chain {
   }
 
   async fund(publicKey) {
-    if (!this.net.friendbot) throw new Error('no friendbot on this network');
+    if (!this.friendbot) throw new Error('no friendbot on this network');
     try {
       await this.server.getAccount(publicKey);
       return false; // already exists
     } catch {
       /* not found: fund it */
     }
-    const res = await fetch(`${this.net.friendbot}?addr=${encodeURIComponent(publicKey)}`);
+    const u = new URL(this.friendbot, globalThis.location?.href);
+    u.searchParams.set('addr', publicKey);
+    const res = await fetch(u);
     if (!res.ok && res.status !== 400) throw new Error(`friendbot failed: ${res.status} ${await res.text()}`);
     return true;
   }
@@ -151,8 +180,7 @@ export class Chain {
     } catch (e) {
       raiseFrom(e?.message ?? e, context);
     }
-    prepared.sign(signer);
-    return this.send(prepared, context);
+    return this.send(await this.signTx(prepared, signer), context);
   }
 
   async send(tx, context) {

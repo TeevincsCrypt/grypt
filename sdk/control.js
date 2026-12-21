@@ -1,7 +1,6 @@
 // Control-plane operations shared by the CLI and the dashboard: signer
 // selection, funding, agent resolution and the guardian recovery flow.
 
-import fs from 'node:fs';
 import { Contract, StrKey, nativeToScVal } from '@stellar/stellar-sdk';
 import { Approver } from './keys.js';
 import { SIG_MODE } from './constants.js';
@@ -49,11 +48,10 @@ export async function syncApproverIds(k) {
   k.keystore.save();
 }
 
-const pendingFile = (k) => k.keystore.file.replace(/keystore\.json$/, 'pending-recovery.json');
-
 /**
- * Guardians propose a fresh approver set generated locally. The new keys are
- * kept in `pending-recovery.json` until the recovery is finalized.
+ * Guardians propose a fresh approver set generated locally. The keystore keeps
+ * the new keys (pending-recovery.json, or the browser vault) until the
+ * recovery is finalized.
  */
 export async function initiateRecovery(k, { count = 2, level = 65, keepAgents = false, guardians } = {}) {
   const ks = k.keystore;
@@ -84,7 +82,7 @@ export async function initiateRecovery(k, { count = 2, level = 65, keepAgents = 
     chosen.map((i) => ks.guardians[i]),
     { source: ks.operatorKeypair(), indices: chosen },
   );
-  fs.writeFileSync(pendingFile(k), JSON.stringify(fresh.map((a) => a.toJSON()), null, 2), { mode: 0o600 });
+  ks.savePendingRecovery(fresh);
   return { ...res, guardians: chosen };
 }
 
@@ -92,10 +90,9 @@ export async function initiateRecovery(k, { count = 2, level = 65, keepAgents = 
 export async function finalizeRecovery(k) {
   const ks = k.keystore;
   const res = await k.client.finalizeRecovery({ source: ks.operatorKeypair() });
-  const file = pendingFile(k);
-  if (fs.existsSync(file)) {
-    ks.approvers = JSON.parse(fs.readFileSync(file, 'utf8')).map((a) => new Approver(a));
-    fs.unlinkSync(file);
+  const fresh = ks.takePendingRecovery();
+  if (fresh) {
+    ks.approvers = fresh;
     await syncApproverIds(k);
   }
   return res;

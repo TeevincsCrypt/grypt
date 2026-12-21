@@ -35,13 +35,14 @@
       <h1>Give AI agents a budget,<br /><span>not your keys.</span></h1>
       <p class="lede">Grypt is a quantum-resistant Soroban smart account. Humans approve with ML-DSA keys; agents get a narrow, revocable spending policy, and pay over plain transfers, x402 and MPP. Every action lands on-chain.</p>
       <div class="cta">
-        <a class="btn dark lg" href="/app/">Open the live dashboard</a>
+        <a class="btn dark lg" href="/app/?account=mine">Create your account</a>
+        <a class="btn light lg" href="/app/?account=demo">Explore the live demo</a>
         <a class="btn light lg" href="https://github.com/TeevincsCrypt/grypt" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" class="gh"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
           View source
         </a>
       </div>
-      <p class="guide-link"><a href="/guide/">New to Grypt? Read the step-by-step guide <span aria-hidden="true">→</span></a></p>
+      <p class="guide-link">Runs in your browser: no terminal, nothing to install, free on testnet. <a href="/guide/">Read the step-by-step guide <span aria-hidden="true">→</span></a></p>
       <dl class="stats" id="stats">
         <div><dt>Account balance</dt><dd data-k="balance">—</dd></div>
         <div><dt>On-chain receipts</dt><dd data-k="receipts">—</dd></div>
@@ -166,9 +167,10 @@ console.log(res.status, res.payment.protocol); <span class="c">// 200 'x402'</sp
 
     <section class="final">
       <h2>See every rule, every payment, every signer.</h2>
-      <p>The dashboard reads the live testnet account. Run it locally to sign with your own ML-DSA keys.</p>
+      <p>Create your own account in about 20 seconds. Your ML-DSA keys are made and encrypted in your browser, and only signed transactions leave it.</p>
       <div class="cta">
-        <a class="btn light lg" href="/app/">Open dashboard</a>
+        <a class="btn light lg" href="/app/?account=mine">Create your account</a>
+        <a class="btn ghost lg" href="/app/?account=demo">Live demo</a>
         <a class="btn ghost lg" href="https://github.com/TeevincsCrypt/grypt#quick-start" target="_blank" rel="noopener">Quick start</a>
       </div>
     </section>

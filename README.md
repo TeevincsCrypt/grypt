@@ -6,7 +6,7 @@ Grypt is a Soroban custom account. Humans control it with ML-DSA (FIPS 204) sign
 
 > Giving an agent a private key gives it unlimited authority. Grypt gives it a **policy** instead: per-transaction and daily/lifetime caps, a recipient whitelist, allowed assets and payment types, expiry, and a daily transaction count. Any single approver can revoke it instantly. Even a prompt-injected agent cannot exceed what the chain allows.
 
-**Live:** [grypt.vercel.app](https://grypt.vercel.app) (landing page) · [grypt.vercel.app/app](https://grypt.vercel.app/app/) (read-only control plane on the testnet account)
+**Live:** [grypt.vercel.app](https://grypt.vercel.app) (landing page) · [grypt.vercel.app/app](https://grypt.vercel.app/app/) (control plane: the public demo account, read-only) · [grypt.vercel.app/app/?account=mine](https://grypt.vercel.app/app/?account=mine) (**create your own account in the browser**, no terminal)
 
 **New here?** Read the step-by-step [Getting started guide](docs/GUIDE.md) (also at [grypt.vercel.app/guide](https://grypt.vercel.app/guide/)).
 
@@ -119,7 +119,7 @@ Every state change emits an event. Human-approved operations also emit `human_au
 ### 5. Control plane
 
 - **`grypt` CLI:** every operation, plus a `history` command that tags each entry `[HUMAN]`, `[AGENT]`, `[GUARDIANS]` or `[ANYONE]`.
-- **Web dashboard:** agents with live remaining limits; delegate, modify, pause, resume and revoke; emergency freeze; account limits; policy dry run; recovery; and an activity feed.
+- **Web dashboard:** create an account in the browser (keys encrypted on the device; Freighter pays fees on mainnet), or drive a CLI account; agents with live remaining limits; delegate, modify, pause, resume and revoke; emergency freeze; account limits; policy dry run; recovery; and an activity feed.
 
 ### 6. Developer experience
 
@@ -338,7 +338,19 @@ The agent treats paid content as untrusted data, and its system prompt tells it 
 
 Signing flags: `-a/--approvers approver-1,approver-3` picks the signers; `--sign both|pq|ed` picks the schemes. Every result carries an initiator tag (`[HUMAN]`, `[AGENT]`, `[GUARDIANS]` or `[ANYONE]`) and an explorer link.
 
-### Dashboard
+### Browser accounts (no terminal)
+
+Anyone can create and run their own Grypt account from [grypt.vercel.app/app](https://grypt.vercel.app/app/) by clicking **My account**:
+
+- **Keys are made and kept in the browser.** The SDK is bundled for the browser (`web/`, built to `dashboard/public/app/web/grypt-web.js`). It creates the same 3 approvers and 2 guardians as `grypt keys init`, and encrypts them with the user's password: PBKDF2-SHA256 with 600,000 iterations, then AES-256-GCM, in `localStorage`. The key is non-extractable and held only while the account is unlocked.
+- **Setup takes about 20 seconds.** The page checks protocol 30, funds a fee payer from friendbot (testnet), reuses the contract code if its hash is already on-chain (it uploads `/assets/grypt_account.wasm` otherwise), deploys the account and moves XLM in.
+- **Every dashboard action is signed in the page**, with the same code the local server uses (`dashboard/actions.js`): delegate, modify, pause, resume, revoke, freeze, limits, velocity, fund and the full recovery flow.
+- **The server never sees a key.** Signed transactions go to Soroban RPC through `/api/rpc`, a relay that only forwards a fixed list of JSON-RPC methods. `/api/friendbot` funds testnet addresses.
+- **Mainnet uses Freighter as the fee payer.** The account's approver keys stay in the browser vault. Freighter signs only the fee-paying transactions: code upload, deploy, moving XLM in, and creating agent accounts.
+- **Backup and export.** **Download backup** saves the encrypted vault as a file, and the create screen restores it. **Export for the CLI** downloads an unencrypted `keystore.json` (after a warning) and `deployments/<network>.json`, so the account can move to the terminal tools or onto several devices.
+- **Connect your agent.** Each agent's drawer shows the env vars and the `GryptPayer` snippet the agent program needs.
+
+### Dashboard (local signing server)
 
 ```bash
 npm run dashboard        # prints http://127.0.0.1:4020/app/?token=…
@@ -397,6 +409,7 @@ rustup target add wasm32v1-none
 cargo install --locked stellar-cli          # 30.x
 
 npm run build:contract                      # stellar contract build + copy to sdk/artifacts/
+npm install && npm run build:web            # browser bundle + wasm copy for in-browser accounts (committed)
 cargo test -p grypt-account
 
 npx grypt keys init                         # or bring your own keystore (GRYPT_KEYSTORE)
@@ -411,7 +424,7 @@ Environment variables are documented in [`.env.example`](.env.example). Every en
 
 ### Public read-only dashboard on Vercel
 
-Live at **[grypt.vercel.app](https://grypt.vercel.app)**; every push to `main` redeploys it. The repo deploys as-is to Vercel as a **read-only** view of the account in `deployments/testnet.json`. The static landing page and UI are served from `dashboard/public` (`/` and `/app/`), and four serverless functions in `api/` (`overview`, `history`, `networks`, `can-pay`, all taking `?network=`) read Soroban RPC. No keystore is uploaded (`.vercelignore` excludes `.grypt/` and `.env`), nothing is signed, and every control that needs approver keys is hidden. Visitors can see agents, live remaining limits, policy, recovery state and the labelled activity feed, and can dry-run payments against the real policy.
+Live at **[grypt.vercel.app](https://grypt.vercel.app)**; every push to `main` redeploys it. The repo deploys as-is to Vercel as a **read-only** view of the account in `deployments/testnet.json`. The static landing page and UI are served from `dashboard/public` (`/`, `/app/`, `/guide/`). Serverless functions in `api/` (`overview`, `history`, `networks`, `can-pay`, all taking `?network=`) read Soroban RPC. `rpc` and `friendbot` relay requests for [browser accounts](#browser-accounts-no-terminal). No keystore is uploaded (`.vercelignore` excludes `.grypt/` and `.env`) and the server signs nothing. For the demo account, every control that needs approver keys is hidden. Visitors can see agents, live remaining limits, policy, recovery state and the labelled activity feed, and can dry-run payments against the real policy.
 
 ```bash
 npm i -g vercel
@@ -427,7 +440,7 @@ The activity feed merges live events with `deployments/testnet-timeline.json`, a
 
 ## Mainnet
 
-Every tool works on both networks. The CLI takes `-n testnet|mainnet` (or `GRYPT_NETWORK`). The dashboard, local and public, has a **Testnet / Mainnet** switch in the sidebar (also `?network=mainnet` in the URL). Each network has its own deployment record (`deployments/<network>.json`) and its own keystore (`.grypt/keystore.json` on testnet, `.grypt/mainnet/keystore.json` on mainnet), so the single-device demo keys are never reused with real funds.
+Every tool works on both networks. The quickest path to mainnet needs no terminal: install [Freighter](https://freighter.app), fund it, then in the dashboard pick **Mainnet** → **My account** → **Connect Freighter** → **Create account** (see [Browser accounts](#browser-accounts-no-terminal)). The rest of this section is the CLI route. The CLI takes `-n testnet|mainnet` (or `GRYPT_NETWORK`). The dashboard, local and public, has a **Testnet / Mainnet** switch in the sidebar (also `?network=mainnet` in the URL). Each network has its own deployment record (`deployments/<network>.json`) and its own keystore (`.grypt/keystore.json` on testnet, `.grypt/mainnet/keystore.json` on mainnet), so the single-device demo keys are never reused with real funds.
 
 Grypt needs the ML-DSA host functions (CAP-87), which arrive with **protocol 30**. `grypt init` reads the network's protocol from the RPC node first and refuses to deploy below 30. The dashboard shows the same check for a network with no account yet.
 
@@ -459,8 +472,9 @@ sdk/                       JS SDK: client, keys (ML-DSA via @noble/post-quantum)
                            history, control-plane ops, deployment records
   artifacts/               optimized grypt_account.wasm used by `grypt init`
 cli/grypt.js               control-plane CLI
-dashboard/                 web control plane: local signing server, shared read models, static UI
-api/                       Vercel functions for the public read-only dashboard (vercel.json)
+dashboard/                 web control plane: local signing server, shared read models and actions, RPC relay, static UI
+web/                       browser build of the SDK: encrypted vault, in-browser account setup, Freighter signer
+api/                       Vercel functions: read-only views + RPC/friendbot relay for browser accounts (vercel.json)
 agent/agent.js             example AI agent (Groq tool calling + rule-based fallback)
 agent/merchant.js          demo paid API: x402, MPP charge, MPP session
 scripts/demo.js            end-to-end testnet demo
@@ -472,7 +486,7 @@ deployments/               testnet deployment, demo run record, archived audit t
 
 ## Limitations and roadmap
 
-- **Single-device keystore** (see [About the demo keys](#live-on-testnet)). For the demo, all approver keys live in one local keystore. In production, each approver signs the 32-byte auth payload on their own device or HSM. The contract doesn't care where signatures come from; the SDK would only need a signer interface that collects them remotely instead of from local key objects.
+- **Single-device keystore** (see [About the demo keys](#live-on-testnet)). For the demo, and in a browser account, all approver keys live in one keystore: a local file, or the encrypted vault of one browser (lost with the browser unless the backup file is kept). In production, each approver signs the 32-byte auth payload on their own device or HSM. The contract doesn't care where signatures come from; the SDK would only need a signer interface that collects them remotely instead of from local key objects.
 - **Event retention.** Public RPC nodes keep about 7 days of events. The dashboard merges live events with a committed timeline archive (`scripts/snapshot-history.js`), and receipts are also stored in contract storage (`get_receipt(id)`). For a production deployment, an indexer or archive RPC would replace the snapshot file.
 - **Assets.** Policies support any number of SEP-41 tokens, but the CLI and dashboard default to native XLM. USDC works by passing `--token`.
 - **x402 and MPP** follow the published Stellar exact scheme and the HTTP `Payment` authentication scheme. Facilitator interop with third-party x402 servers has not been tested; the merchant here acts as its own facilitator.

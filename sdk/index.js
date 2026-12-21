@@ -8,3 +8,5 @@ export * from './deployment.js';
 export * from './context.js';
 export * from './payments.js';
 export * from './control.js';
+// Convenience re-export for agent programs (GryptPayer takes a Keypair).
+export { Keypair } from '@stellar/stellar-sdk';

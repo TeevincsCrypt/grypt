@@ -187,10 +187,13 @@ export function timelineArchivePath(network = 'testnet') {
   return path.join(ROOT, 'deployments', `${network}-timeline.json`);
 }
 
-/** Archived timeline entries (oldest first), or [] if none. */
-export function loadTimelineArchive(network = 'testnet') {
+/** Archived timeline entries (oldest first), or [] if none (or if the archive is for another account). */
+export function loadTimelineArchive(network = 'testnet', contractId = null) {
   const p = timelineArchivePath(network);
-  return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')).entries ?? [] : [];
+  if (!fs.existsSync(p)) return [];
+  const a = JSON.parse(fs.readFileSync(p, 'utf8'));
+  if (contractId && a.contractId && a.contractId !== contractId) return [];
+  return a.entries ?? [];
 }
 
 /** Merges timelines (oldest first), de-duplicating identical events. */

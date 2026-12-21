@@ -15,6 +15,31 @@ if (!NETWORKS.includes(NETWORK)) NETWORK = 'testnet';
 let networkInfo = [];
 
 // ---------------------------------------------------------------------------
+// accounts held in this browser (no terminal needed)
+// ---------------------------------------------------------------------------
+
+// A local signing server (`npm run dashboard`, with a token) uses its own
+// keystore. Everywhere else visitors can create an account whose keys are
+// generated and encrypted in the browser (web/ → /app/web/grypt-web.js).
+const BROWSER_OK = !TOKEN;
+const hasLocalVault = (n) => !!localStorage.getItem(`grypt-vault:${n}`);
+const defaultAccount = (n) => localStorage.getItem(`grypt-acct:${n}`) ?? (hasLocalVault(n) || n === 'mainnet' ? 'mine' : 'demo');
+let ACCOUNT = !BROWSER_OK ? 'demo' : ['mine', 'demo'].includes(params.get('account')) ? params.get('account') : defaultAccount(NETWORK);
+let gateBusy = false;
+let webP = null;
+const webMod = () => (webP ??= import('/app/web/grypt-web.js'));
+const cap = (s) => `${s[0].toUpperCase()}${s.slice(1)}`;
+
+function download(name, data) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// ---------------------------------------------------------------------------
 // helpers
 // ---------------------------------------------------------------------------
 
@@ -85,6 +110,7 @@ const setPref = (k, v) => {
 // ---------------------------------------------------------------------------
 
 async function api(path, body) {
+  if (ACCOUNT === 'mine' && path !== '/api/networks') return browserApi(path, body);
   const sep = path.includes('?') ? '&' : '?';
   const url = path === '/api/networks' ? path : `${path}${sep}network=${NETWORK}`;
   const res = await fetch(url, {
@@ -95,6 +121,16 @@ async function api(path, body) {
   const data = await res.json().catch(() => ({ error: res.statusText }));
   if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
   return data;
+}
+
+/** Same endpoints as the server, answered in the browser for "My account". */
+async function browserApi(path, body) {
+  const w = await webMod();
+  if (path.startsWith('/api/overview')) return w.overview(NETWORK);
+  if (path.startsWith('/api/history')) return w.history(NETWORK);
+  const m = /^\/api\/action\/([\w.]+)$/.exec(path);
+  if (m) return w.action(NETWORK, m[1], body ?? {});
+  throw new Error(`unknown endpoint ${path}`);
 }
 
 function signers() {
@@ -162,8 +198,8 @@ function setView(v) {
   view = VIEWS[v] ? v : 'agents';
   $$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === view));
   const cfg = VIEWS[view];
-  const live = state?.deployed !== false;
-  $('#title').textContent = live ? cfg.title : `Set up ${NETWORK}`;
+  const live = state?.deployed !== false && !state?.gate;
+  $('#title').textContent = state?.gate ? (state.gate === 'create' ? 'Create your account' : 'Unlock your account') : live ? cfg.title : `Set up ${NETWORK}`;
   const showTb = !!cfg.group && live;
   $('#toolbar').hidden = !showTb;
   if (showTb) {
@@ -211,8 +247,11 @@ function switchNetwork(n) {
   if (n === NETWORK || !NETWORKS.includes(n)) return;
   NETWORK = n;
   localStorage.setItem('grypt-network', n);
+  if (BROWSER_OK) ACCOUNT = defaultAccount(n);
+  renderAcctSwitch();
   const u = new URL(location.href);
   u.searchParams.set('network', n);
+  if (BROWSER_OK) u.searchParams.set('account', ACCOUNT);
   history.replaceState(null, '', u.pathname + u.search + u.hash);
   state = null;
   timeline = [];
@@ -283,6 +322,7 @@ npx grypt -n ${net} agent grant research-bot --max-per-tx 1 --daily 10 --total 5
       <h3>No Grypt account on ${esc(net)} yet</h3>
       <p class="sub">The contract, SDK, CLI and this dashboard all support ${esc(net)}. ${note}</p>
       ${status}
+      ${BROWSER_OK ? `<p style="margin:12px 0 0"><a class="btn solid sm" href="#" data-acct-link="mine">Create an account in your browser</a> <span class="hint">No terminal needed.</span></p>` : ''}
     </section>
     <section class="panel wide">
       <h3>Deploy in four steps</h3>
@@ -295,10 +335,11 @@ npx grypt -n ${net} agent grant research-bot --max-per-tx 1 --daily 10 --total 5
 
 function renderShell() {
   const s = state;
+  if (s.gate) return renderGateShell();
   if (!s.deployed) return renderUndeployedShell();
   document.body.classList.remove('undeployed');
   document.body.classList.toggle('readonly', !!s.readOnly);
-  $('#acct-net').textContent = `${s.network[0].toUpperCase()}${s.network.slice(1)}${s.readOnly ? ' · read-only' : ' · signing'}`;
+  $('#acct-net').textContent = `${cap(s.network)}${s.browser ? ' · your account' : s.readOnly ? ' · demo, read-only' : ' · signing'}`;
   $('#acct-id').textContent = short(s.contractId);
   $('#acct-id').title = s.contractId;
   $('#acct-link').href = `${s.explorer}/contract/${s.contractId}`;
@@ -334,9 +375,11 @@ function renderShell() {
   if (frozen) banners.push(`<div class="banner frozen">${icon('snow')}<span><b>Account frozen</b>: ${esc(s.freeze.reason)}. Every agent and human spend is refused until an admin quorum unfreezes it.</span></div>`);
   if (s.pending) banners.push(`<div class="banner frozen">${icon('recovery')}<span><b>Recovery pending</b>: guardians proposed a new approver set. Any single approver can cancel during the timelock. <a href="#recovery"><u>Review</u></a></span></div>`);
   if (s.network === 'mainnet' && !s.readOnly) banners.push(`<div class="banner frozen">${icon('key')}<span><b>Mainnet</b>: every action here signs with your keys and moves real XLM.</span></div>`);
-  if (s.readOnly) banners.push(`<div class="banner">${icon('key')}<span>Public read-only view of a live testnet account; every value is read from Soroban RPC. Signing runs locally with <code>npm run dashboard</code>, so approver ML-DSA keys never leave the operator's machine.</span></div>`);
+  if (s.browser && !s.browser.backedUpAt) banners.push(`<div class="banner frozen">${icon('key')}<span><b>Save a backup</b>: your keys exist only in this browser. If you clear it or lose this device, the account is gone. <button class="btn sm" data-key="backup">Download backup</button></span></div>`);
+  if (s.readOnly) banners.push(`<div class="banner">${icon('key')}<span>You're viewing the public demo account (read-only, live on testnet). ${BROWSER_OK ? `Want your own? <a href="#" data-acct-link="mine"><u>Create one in your browser</u></a>: it takes about 20 seconds, no install.` : 'Signing runs locally with <code>npm run dashboard</code>.'}</span></div>`);
   $('#banners').innerHTML = banners.join('');
   $('#banners').style.cssText = banners.length ? 'display:flex;flex-direction:column;gap:8px;padding:12px 0' : '';
+  $$('#banners [data-acct-link]').forEach((a) => a.addEventListener('click', (e) => (e.preventDefault(), switchAccount(a.dataset.acctLink))));
 
   const p = s.policy;
   $('#side-note').innerHTML = `Admin ${p.admin_threshold} · delegate ${p.delegate_threshold} · spend ${p.spend_threshold} (${MODES[p.spend_mode]}). Freeze and revoke need any one approver. <a href="https://github.com/TeevincsCrypt/grypt" target="_blank" rel="noopener">Source</a>`;
@@ -358,6 +401,350 @@ function renderSigners() {
   $$('input', list).forEach((i) => i.addEventListener('change', () => localStorage.setItem('grypt-signers', JSON.stringify(signers().signers))));
 }
 
+// --- "My account": create / unlock (keys in this browser) ---------------------
+
+function renderAcctSwitch() {
+  const el = $('#acctswitch');
+  el.hidden = !BROWSER_OK;
+  $$('[data-acct]', el).forEach((b) => b.classList.toggle('on', b.dataset.acct === ACCOUNT));
+}
+
+function switchAccount(a) {
+  if (a === ACCOUNT) return;
+  ACCOUNT = a;
+  localStorage.setItem(`grypt-acct:${NETWORK}`, a);
+  const u = new URL(location.href);
+  u.searchParams.set('account', a);
+  history.replaceState(null, '', u.pathname + u.search + u.hash);
+  state = null;
+  timeline = [];
+  closeDrawer();
+  $('#body').innerHTML = `<div class="skeleton">Loading…</div>`;
+  renderAcctSwitch();
+  refresh();
+}
+$$('#acctswitch [data-acct]').forEach((b) => b.addEventListener('click', () => switchAccount(b.dataset.acct)));
+
+function renderGateShell() {
+  const s = state;
+  document.body.classList.remove('readonly');
+  document.body.classList.add('undeployed');
+  $('#acct-net').textContent = `${cap(s.network)} · ${s.gate === 'create' ? 'no account yet' : 'locked'}`;
+  $('#acct-id').textContent = s.info?.contractId ? short(s.info.contractId) : 'your account';
+  $('#acct-id').title = s.info?.contractId ?? '';
+  const n = networkInfo.find((x) => x.name === s.network);
+  if (s.info?.contractId && n) $('#acct-link').href = `${n.explorer}/contract/${s.info.contractId}`;
+  else $('#acct-link').removeAttribute('href');
+  $('#freeze-btn').hidden = true;
+  $('#unfreeze-btn').hidden = true;
+  ['#n-agents', '#n-payments', '#n-activity', '#n-recovery'].forEach((id) => ($(id).textContent = ''));
+  $('#side-agents').innerHTML = `<p class="side-note">${s.gate === 'create' ? 'Your agents appear here once the account exists.' : 'Unlock to see your agents.'}</p>`;
+  $('#signer-list').innerHTML = '';
+  $('#signer-list').dataset.sig = '';
+  $('#stats').innerHTML = `<span class="stat"><span class="live" style="background:var(--green)"></span>${esc(s.network)}</span><span class="stat">${icon('key')}Keys stay in this browser</span>`;
+  $('#banners').innerHTML = '';
+  $('#banners').style.cssText = '';
+  $('#side-note').innerHTML = `Keys are created and encrypted on this device; only signed transactions leave it. <a href="/guide/">Guide</a>`;
+}
+
+const CREATE_STEPS = (main) => [
+  ['protocol', 'Check the network supports post-quantum signatures'],
+  ['keys', 'Create and encrypt your keys'],
+  ['operator', main ? 'Check the wallet that pays fees' : 'Get free testnet XLM for fees'],
+  ['code', 'Find the Grypt contract code on-chain'],
+  ['deploy', 'Deploy your account'],
+  ['fund', 'Move XLM into the account'],
+];
+
+function createView() {
+  const net = NETWORK;
+  const main = net === 'mainnet';
+  const ni = networkInfo.find((x) => x.name === net);
+  // Unknown protocol (RPC unreachable from here) is a warning, not a block:
+  // the create flow checks the protocol itself as its first step.
+  const notReady = ni && !ni.ready && ni.protocolVersion != null;
+  const unknown = ni && !ni.ready && ni.protocolVersion == null;
+  const leftover = state.info?.stored;
+  const status = notReady
+    ? `<div class="verdict no" style="margin-bottom:14px"><b>Not available yet</b> · ${esc(net)} ${ni.protocolVersion == null ? 'RPC is unreachable' : `runs protocol ${esc(ni.protocolVersion)}; Grypt needs ${esc(ni.minProtocol)}`}.</div>`
+    : unknown ? `<div class="verdict" style="margin-bottom:14px">Could not reach ${esc(net)} RPC just now. You can still try; the first step checks the network again.</div>`
+    : '';
+  const wallet = main
+    ? `<div class="walletrow"><button class="btn" type="button" id="wallet-btn">${icon('key')}Connect Freighter</button><span class="hint" id="wallet-info">Freighter pays the network fees and any XLM you move in. Your Grypt keys stay in this browser.</span></div>`
+    : '';
+  return `<div class="grid2">
+    <section class="panel wide">
+      <h3>Create your Grypt account on ${esc(net)}</h3>
+      <p class="sub">No terminal and nothing to install. Your keys are created on this device and encrypted with a password only you know. ${main ? 'Fees are paid from your Freighter wallet.' : 'Testnet XLM is free.'}</p>
+      ${status}
+      ${leftover ? `<div class="verdict" style="margin-bottom:14px">An unfinished setup was found in this browser. <button class="btn sm" type="button" data-gate="restart">Start over</button></div>` : ''}
+      <form class="form" id="create-form" ${notReady ? 'inert' : ''}>
+        ${wallet}
+        <div class="fr">
+          <label>Password<input name="pw" type="password" autocomplete="new-password" minlength="8" required placeholder="at least 8 characters" /></label>
+          <label>Repeat password<input name="pw2" type="password" autocomplete="new-password" required /></label>
+        </div>
+        <div class="fr">
+          <label>Move into the account (XLM)<input name="fund" inputmode="decimal" value="${main ? '5' : '100'}" /></label>
+          <label>Recovery waiting period<select name="delay"><option value="1h">1 hour</option><option value="1d" selected>1 day</option><option value="7d">7 days</option></select></label>
+        </div>
+        ${main ? `<label class="chk"><input type="checkbox" name="ack" required /> I understand this creates a live account with real XLM, and the contract has not had a security audit.</label>` : ''}
+        <p class="hint">There is no password reset. Write it down, and download the backup file once the account exists.</p>
+        <div class="foot"><span class="hint">${main ? 'About 0.75 XLM to deploy, plus ~28 XLM once if the contract code is not on mainnet yet.' : 'Takes about 20 seconds.'}</span><button class="btn solid" type="submit" id="create-btn">Create account</button></div>
+      </form>
+      <ol class="progress" id="create-steps" hidden>${CREATE_STEPS(main).map(([k, t]) => `<li data-step="${k}"><i></i><span>${esc(t)}</span><em></em></li>`).join('')}</ol>
+    </section>
+    <section class="panel">
+      <h3>What you get</h3>
+      <ul class="bul">
+        <li><b>3 approvers</b> with post-quantum ML-DSA keys (two also with Ed25519). Granting budgets needs 2 of them; freezing needs 1.</li>
+        <li><b>2 recovery guardians</b> and a waiting period during which any approver can cancel a recovery.</li>
+        <li><b>A live dashboard</b> to create agents, give them budgets, pause, revoke and freeze, all signed in this browser.</li>
+      </ul>
+      <p class="hint" style="margin-top:10px">All keys sit in this browser for convenience. To put approvers on separate devices, export to the CLI later.</p>
+    </section>
+    <section class="panel">
+      <h3>Already have an account?</h3>
+      <p class="sub">Restore it from the backup file you downloaded.</p>
+      <label class="btn" for="restore-file">Choose backup file</label><input type="file" id="restore-file" accept=".json,application/json" hidden />
+      <p class="hint" style="margin-top:14px">Want to look around first? Switch to <a href="#" data-acct-link="demo">Demo</a>. Prefer the command line? <a href="/guide/#part-2-run-your-own-grypt-account-on-testnet">Use the CLI</a>.</p>
+    </section>
+  </div>`;
+}
+
+function unlockView() {
+  const id = state.info?.contractId;
+  return `<div class="grid2">
+    <section class="panel">
+      <h3>Unlock your account</h3>
+      <p class="sub">Account <span class="mono">${esc(short(id))}</span> is stored encrypted in this browser.</p>
+      <form class="form" id="unlock-form">
+        <label>Password<input name="pw" type="password" autocomplete="current-password" required /></label>
+        <div class="foot"><span></span><button class="btn solid" type="submit">Unlock</button></div>
+      </form>
+    </section>
+    <section class="panel">
+      <h3>Other options</h3>
+      <p class="sub">The backup file is encrypted with the same password.</p>
+      <div class="actions"><button class="btn sm" data-key="backup">Download backup</button><button class="btn sm danger" data-gate="forget">Remove from this browser</button></div>
+      <p class="hint" style="margin-top:12px">Removing deletes the keys from this browser only. Without a backup file they are gone for good.</p>
+    </section>
+  </div>`;
+}
+
+function gateView() {
+  return state.gate === 'create' ? createView() : unlockView();
+}
+
+function wireGate() {
+  const body = $('#body');
+  $$('[data-acct-link]', body).forEach((a) => a.addEventListener('click', (e) => (e.preventDefault(), switchAccount(a.dataset.acctLink))));
+  $$('[data-gate]', body).forEach((b) => b.addEventListener('click', () => gateAction(b.dataset.gate)));
+  const rf = $('#restore-file', body);
+  rf?.addEventListener('change', async () => {
+    const file = rf.files?.[0];
+    if (!file) return;
+    try {
+      const w = await webMod();
+      w.importBackup(await file.text(), NETWORK);
+      toast('✔ Backup restored', 'Enter its password to unlock.', 'ok');
+      state = null;
+      refresh();
+    } catch (e) {
+      toast('✘ Could not restore', esc(e.message), 'bad');
+    }
+  });
+  const uf = $('#unlock-form', body);
+  if (uf) {
+    uf.pw.focus();
+    uf.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const btn = $('[type=submit]', uf);
+      btn.disabled = true;
+      btn.textContent = 'Unlocking…';
+      try {
+        const w = await webMod();
+        await w.unlock(NETWORK, uf.pw.value);
+        state = null;
+        await refresh();
+      } catch (e) {
+        toast('✘ Could not unlock', esc(e.message), 'bad');
+        btn.disabled = false;
+        btn.textContent = 'Unlock';
+        uf.pw.select();
+      }
+    });
+  }
+  const cf = $('#create-form', body);
+  if (!cf) return;
+  const main = NETWORK === 'mainnet';
+  $('#wallet-btn', cf)?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const w = await webMod();
+      const addr = await w.connectWallet(NETWORK);
+      const bal = await w.accountBalance(NETWORK, addr);
+      cf.dataset.wallet = addr;
+      $('#wallet-info', cf).innerHTML = `Fee payer <span class="mono">${esc(short(addr))}</span> · ${bal == null ? '<b>no mainnet account yet: send XLM to it first</b>' : `${fmt(bal)} XLM`}`;
+      btn.innerHTML = `${icon('key')}Wallet connected`;
+    } catch (err) {
+      toast('✘ Wallet', esc(err.message), 'bad', 12000);
+      btn.disabled = false;
+    }
+  });
+  cf.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (cf.pw.value.length < 8) return toast('Password too short', 'Use at least 8 characters.', 'bad');
+    if (cf.pw.value !== cf.pw2.value) return toast('Passwords differ', 'Type the same password twice.', 'bad');
+    if (main && !cf.dataset.wallet) return toast('Connect Freighter first', 'On mainnet your wallet pays the fees.', 'bad');
+    const btn = $('#create-btn', cf);
+    const list = $('#create-steps', body);
+    btn.disabled = true;
+    btn.textContent = 'Creating…';
+    list.hidden = false;
+    gateBusy = true;
+    const onStep = (k, st, detail) => {
+      const li = $(`[data-step="${k}"]`, list);
+      if (!li) return;
+      li.className = st;
+      $('em', li).textContent = detail ?? '';
+    };
+    try {
+      const w = await webMod();
+      await w.createAccount({ network: NETWORK, password: cf.pw.value, fund: cf.fund.value.trim() || '0', recoveryDelay: cf.delay.value, walletAddress: cf.dataset.wallet || null, onStep });
+      toast('✔ Your Grypt account is live', 'Next: download the backup, then create your first agent.', 'ok', 10000);
+      gateBusy = false;
+      state = null;
+      location.hash = '#agents';
+      await refresh();
+    } catch (e) {
+      gateBusy = false;
+      const cur = $('#create-steps li.run', body);
+      if (cur) cur.className = 'fail';
+      toast('✘ Could not create the account', esc(e.message), 'bad', 15000);
+      btn.disabled = false;
+      btn.textContent = 'Try again';
+      const w = await webMod();
+      if (!w.loadRecord(NETWORK)?.contractId) w.forget(NETWORK);
+    }
+  });
+}
+
+async function gateAction(op) {
+  const w = await webMod();
+  if (op === 'restart' || op === 'forget') {
+    const msg =
+      op === 'restart'
+        ? 'Discard the unfinished setup in this browser?'
+        : `Remove this ${NETWORK} account's keys from this browser? Without a backup file they cannot be recovered.`;
+    if (!confirm(msg)) return;
+    if (op === 'forget' && !confirm('Last check: have you downloaded the backup file?')) return;
+    w.lock();
+    w.forget(NETWORK);
+    state = null;
+    refresh();
+  }
+}
+
+/** Key actions for "My account" (Controls panel, backup banner, unlock page). */
+async function keyAction(op, button) {
+  const w = await webMod();
+  try {
+    if (op === 'backup') {
+      const b = w.exportBackup(NETWORK);
+      download(`grypt-${NETWORK}-backup-${(b.record?.contractId ?? 'account').slice(0, 8)}.json`, b);
+      w.markBackedUp(NETWORK);
+      toast('✔ Backup downloaded', 'It is encrypted with your password. Keep it somewhere safe, off this computer.', 'ok', 9000);
+      if (state?.browser) state.browser.backedUpAt = new Date().toISOString();
+      if (state && !state.gate) (renderShell(), renderBody());
+    } else if (op === 'cli') {
+      if (!confirm('This downloads your keys UNENCRYPTED, for use with the grypt CLI. Anyone with the file controls the account. Continue?')) return;
+      const f = w.exportCliFiles(NETWORK);
+      download('keystore.json', f.keystore);
+      if (f.deployment) download(`${NETWORK}.json`, f.deployment);
+      toast('✔ CLI files downloaded', `Put keystore.json in ${NETWORK === 'testnet' ? '.grypt/' : `.grypt/${NETWORK}/`} and ${NETWORK}.json in deployments/ of a grypt clone.`, 'ok', 15000);
+    } else if (op === 'lock') {
+      w.lock();
+      state = null;
+      closeDrawer();
+      refresh();
+    } else if (op === 'forget') gateAction('forget');
+  } catch (e) {
+    toast(`✘ ${op} failed`, esc(e.message), 'bad');
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-key]');
+  if (b) keyAction(b.dataset.key, b);
+});
+
+function keysPanel() {
+  const b = state.browser;
+  if (!b) return '';
+  return `<section class="panel">
+      <h3>Your keys</h3><p class="sub">Stored encrypted in this browser. Only signed transactions leave it.</p>
+      <dl class="kv">
+        <dt>Fee payer</dt><dd><span class="mono" title="${esc(b.operator)}">${esc(short(b.operator))}</span> <span class="muted">${b.feePayer === 'freighter' ? '(Freighter)' : '(in this browser)'}</span></dd>
+        <dt>Fee payer balance</dt><dd id="fp-bal">…</dd>
+        <dt>Backup</dt><dd>${b.backedUpAt ? `saved ${esc(ago(Date.parse(b.backedUpAt)))}` : '<b style="color:var(--red)">not saved yet</b>'}</dd>
+      </dl>
+      <form class="form" id="addfund-form" style="margin-top:14px">
+        <div class="fr"><label>Move XLM from the fee payer into the account<input name="amount" inputmode="decimal" value="${NETWORK === 'testnet' ? '50' : '1'}" /></label></div>
+        <div class="foot"><span></span><button class="btn sm solid" type="submit">Move in</button></div>
+      </form>
+      <div class="actions" style="margin-top:14px">
+        <button class="btn sm" data-key="backup">Download backup</button>
+        <button class="btn sm" data-key="cli">Export for the CLI</button>
+        <button class="btn sm" data-key="lock">Lock</button>
+        <button class="btn sm danger" data-key="forget">Remove from browser</button>
+      </div>
+    </section>`;
+}
+
+function wireKeysPanel(body) {
+  const f = $('#addfund-form', body);
+  if (!f) return;
+  f.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    act('fund', { amount: f.amount.value.trim() }, $('[type=submit]', f)).catch(() => {});
+  });
+  webMod()
+    .then((w) => w.accountBalance(NETWORK, state.browser.operator))
+    .then((v) => ($('#fp-bal') ? ($('#fp-bal').textContent = v == null ? 'account not found' : `${fmt(v)} XLM`) : null))
+    .catch(() => ($('#fp-bal') ? ($('#fp-bal').textContent = 'unavailable') : null));
+}
+
+async function revealAgent(agent, btn) {
+  const w = await webMod();
+  const a = w.agentSecret(NETWORK, agent);
+  const pre = $('#agent-snippet');
+  if (!a) {
+    pre.hidden = false;
+    pre.textContent = 'This agent key is not held in this browser (it was added by address).';
+    return;
+  }
+  if (!confirm(`Show the secret key of ${a.label}? Whoever has it can spend within this agent's budget.`)) return;
+  btn.hidden = true;
+  pre.hidden = false;
+  pre.textContent = `# 1. In your agent's project
+npm install github:TeevincsCrypt/grypt
+
+# 2. Environment (keep the secret out of git)
+GRYPT_NETWORK=${NETWORK}
+GRYPT_ACCOUNT=${state.contractId}
+GRYPT_AGENT_SECRET=${a.secret}
+
+// 3. Pay for HTTP 402 (x402 / MPP) resources within the budget
+import { Chain, GryptClient, GryptPayer, Keypair } from 'grypt';
+
+const client = new GryptClient({ contractId: process.env.GRYPT_ACCOUNT, chain: new Chain(process.env.GRYPT_NETWORK) });
+const payer = new GryptPayer({ client, agent: Keypair.fromSecret(process.env.GRYPT_AGENT_SECRET) });
+const { data, payment } = await payer.fetch('https://api.example.com/paid-endpoint');`;
+}
+
 // ---------------------------------------------------------------------------
 // boards
 // ---------------------------------------------------------------------------
@@ -372,8 +759,14 @@ function column({ key, name, color, items, total, drop }) {
 function renderBody() {
   if (!state) return;
   const body = $('#body');
+  if (state.gate) {
+    body.innerHTML = gateView();
+    wireGate();
+    return;
+  }
   if (!state.deployed) {
     body.innerHTML = undeployedView();
+    $$('[data-acct-link]', body).forEach((a) => a.addEventListener('click', (e) => (e.preventDefault(), switchAccount(a.dataset.acctLink))));
     return;
   }
   if (view === 'agents') body.innerHTML = agentsBoard();
@@ -541,6 +934,7 @@ function controlsView() {
   const agentOpts = s.agents.map((r) => `<option value="${esc(r.delegation.agent)}">${esc(r.delegation.policy.label)}</option>`).join('');
   const dep = s.deployment ?? {};
   return `<div class="grid2">
+    ${keysPanel()}
     <section class="panel">
       <h3>Signature policy</h3><p class="sub">Each action class needs its own approver weight and signature mode.</p>
       <dl class="kv">
@@ -658,6 +1052,7 @@ function wireBody() {
   $$('[data-global]', body).forEach((b) => b.addEventListener('click', () => globalAction(b.dataset.global, b)));
   $$('[data-rec]', body).forEach((b) => b.addEventListener('click', () => recoveryAction(b.dataset.rec, b)));
   wireDrag(body);
+  wireKeysPanel(body);
 
   const lf = $('#limit-form', body);
   if (lf) {
@@ -861,11 +1256,13 @@ function openAgent(agent) {
        <button class="btn sm primary" data-op="edit">${st === 'revoked' ? 'Re-grant' : 'Modify policy'}</button>
        ${st !== 'revoked' ? `<button class="btn sm danger" data-op="revoke">Revoke now</button>` : ''}
      </div></section>
+     ${state.browser ? `<section><h4>Connect your agent</h4><p class="muted" style="margin:0 0 10px">Your agent program signs its payments with this agent's key. The account refuses anything outside the policy above.</p><button class="btn sm" id="reveal-secret">${icon('key')}Show setup and secret key</button><pre class="cmd" id="agent-snippet" hidden></pre></section>` : ''}
      <section><h4>Recent activity</h4>${feed.length ? `<ul class="feed">${feed.map(feedItem).join('')}</ul>` : '<p class="muted">No activity in the archive or RPC window.</p>'}</section>
      <a class="btn sm" href="${state.explorer}/account/${d.agent}" target="_blank" rel="noopener" style="align-self:flex-start">${icon('ext')}View agent on explorer</a>`,
   );
   $('#drawer').dataset.agent = agent;
   $$('#agent-actions [data-op]').forEach((b) => b.addEventListener('click', () => agentAction(b.dataset.op, agent, b)));
+  $('#reveal-secret')?.addEventListener('click', (e) => revealAgent(agent, e.currentTarget));
 }
 
 function openPayment(tx, id) {
@@ -1008,6 +1405,27 @@ async function refresh() {
       .catch(() => {});
   }
   const net = NETWORK;
+  if (gateBusy) return; // creating an account: keep the progress view
+  if (ACCOUNT === 'mine') {
+    let w;
+    try {
+      w = await webMod();
+    } catch (e) {
+      $('#body').innerHTML = `<div class="skeleton">Could not load the in-browser wallet.<br/><span class="hint">${esc(e.message)}</span></div>`;
+      return;
+    }
+    if (net !== NETWORK || ACCOUNT !== 'mine') return;
+    const info = w.info(NETWORK);
+    const gate = !info.stored || !info.contractId ? 'create' : !info.unlocked ? 'unlock' : null;
+    if (gate) {
+      if (state?.gate === gate && state.network === NETWORK) return; // don't clobber a form being typed in
+      state = { gate, network: NETWORK, info };
+      timeline = [];
+      renderShell();
+      setView(location.hash.slice(1) || view);
+      return;
+    }
+  }
   const [o, h] = await Promise.allSettled([api('/api/overview'), api('/api/history')]);
   if (o.status === 'fulfilled') state = o.value;
   else {
@@ -1017,7 +1435,7 @@ async function refresh() {
     toast('Could not load account', hint, 'bad', 20000);
     return;
   }
-  if (net !== NETWORK) return; // switched networks while loading
+  if (net !== NETWORK || (ACCOUNT === 'mine') !== !!state?.browser) return; // switched while loading
   if (h.status === 'fulfilled') timeline = h.value;
   renderShell();
   const openAgentId = $('#drawer').dataset.agent;
@@ -1027,6 +1445,7 @@ async function refresh() {
 }
 
 renderNetSwitch();
+renderAcctSwitch();
 refresh();
 setInterval(refresh, 20000);
 setInterval(() => {

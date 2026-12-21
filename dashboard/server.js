@@ -14,22 +14,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import {
-  loadContext,
-  NETWORK_NAMES,
-  recordTx,
-  agentPolicy,
-  toUnits,
-  parseDuration,
-  parseKinds,
-  signingFor,
-  resolveAgent,
-  transferIn,
-  initiateRecovery,
-  finalizeRecovery,
-  GryptError,
-  jsonBig,
-} from '../sdk/index.js';
+import { loadContext, NETWORK_NAMES, recordTx, GryptError, jsonBig } from '../sdk/index.js';
+import { actions } from './actions.js';
+import { relayRpc, relayFriendbot, RelayError } from './relay.js';
 import { overview as readOverview, history as readHistory, networks as readNetworks } from './readmodel.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -65,93 +52,6 @@ async function history(network) {
   return data;
 }
 
-// ---------------------------------------------------------------------------
-// actions (each returns {label, hash, explorer, ...})
-// ---------------------------------------------------------------------------
-
-function policyFrom(k, b) {
-  return agentPolicy({
-    label: b.label || 'agent',
-    token: b.token || k.token,
-    maxPerTx: b.maxPerTx,
-    daily: b.daily,
-    total: b.total,
-    recipients: (b.recipients ?? []).map((s) => s.trim()).filter(Boolean),
-    anyRecipient: !!b.anyRecipient,
-    kinds: b.kinds?.length ? b.kinds.join(',') : 'all',
-    expiresIn: b.expires || null,
-    maxTxsPerDay: b.maxTxs || 0,
-  });
-}
-
-const sign = (k, b, fallbackAll = true) => signingFor(k, { approvers: b.signers, sign: b.sign ?? 'both' }, fallbackAll);
-
-const actions = {
-  async 'agent.create'(k, b) {
-    if (!/^[\w.-]{1,32}$/.test(b.label ?? '')) throw new Error('label: 1-32 letters, digits, ._-');
-    const kp = k.keystore.addAgent(b.label);
-    k.keystore.save();
-    if (k.chain.net.friendbot) await k.chain.fund(kp.publicKey()).catch(() => {});
-    else if (Number(b.fund) > 0 && !(await k.chain.accountExists(kp.publicKey()))) {
-      // No friendbot: the operator creates the agent's account (agents pay their own fees).
-      const res = await k.chain.createAccount(k.keystore.operatorKeypair(), kp.publicKey(), String(b.fund));
-      return { ...res, label: `created agent ${b.label} with ${b.fund} XLM`, address: kp.publicKey() };
-    }
-    return { label: `created agent key ${b.label}`, address: kp.publicKey() };
-  },
-  async 'agent.grant'(k, b) {
-    const addr = resolveAgent(k, b.agent);
-    const res = await k.client.grantAgent(addr, policyFrom(k, b), sign(k, b));
-    return { ...res, label: `granted ${b.label || b.agent} (v${res.result.version})` };
-  },
-  async 'agent.update'(k, b) {
-    const addr = resolveAgent(k, b.agent);
-    const res = await k.client.updateAgent(addr, policyFrom(k, b), sign(k, b));
-    return { ...res, label: `updated ${b.label || b.agent} → v${res.result.version}` };
-  },
-  async 'agent.revoke'(k, b) {
-    return { ...(await k.client.revokeAgent(resolveAgent(k, b.agent), sign(k, b, false))), label: `revoked ${short(b.agent)}` };
-  },
-  async 'agent.pause'(k, b) {
-    return { ...(await k.client.pauseAgent(resolveAgent(k, b.agent), sign(k, b, false))), label: `paused ${short(b.agent)}` };
-  },
-  async 'agent.resume'(k, b) {
-    return { ...(await k.client.resumeAgent(resolveAgent(k, b.agent), sign(k, b))), label: `resumed ${short(b.agent)}` };
-  },
-  async 'agent.canPay'(k, b) {
-    const d = await k.client.canPay(resolveAgent(k, b.agent), { token: k.token, to: b.to, amount: toUnits(b.amount), kind: parseKinds(b.kind) });
-    return { decision: d, explanation: d.allowed ? 'allowed' : new GryptError(d.code).message };
-  },
-  async freeze(k, b) {
-    return { ...(await k.client.freeze(b.reason || 'frozen from dashboard', sign(k, b, false))), label: 'account frozen' };
-  },
-  async unfreeze(k, b) {
-    return { ...(await k.client.unfreeze(sign(k, b))), label: 'account unfrozen' };
-  },
-  async 'limit.set'(k, b) {
-    const limit = b.clear ? null : { per_tx: toUnits(b.perTx), per_window: toUnits(b.perWindow), window_secs: BigInt(parseDuration(b.window || '1d')) };
-    return { ...(await k.client.setAccountLimit(k.token, limit, sign(k, b))), label: b.clear ? 'account limit cleared' : `account limit ${b.perTx}/tx, ${b.perWindow}/${b.window || '1d'}` };
-  },
-  async 'velocity.set'(k, b) {
-    const v = b.clear ? null : { max_txs: Number(b.maxTxs), window_secs: BigInt(parseDuration(b.window || '1h')) };
-    return { ...(await k.client.setVelocity(v, sign(k, b))), label: b.clear ? 'velocity cleared' : `velocity ${b.maxTxs}/${b.window || '1h'}` };
-  },
-  async fund(k, b) {
-    return { ...(await transferIn(k.chain, k.keystore.operatorKeypair(), k.client.contractId, toUnits(b.amount))), label: `funded ${b.amount} XLM` };
-  },
-  async 'recovery.initiate'(k, b) {
-    const res = await initiateRecovery(k, { count: b.count || 2, level: b.level || 65, keepAgents: !!b.keepAgents, guardians: b.guardians });
-    return { ...res, label: `recovery initiated by guardians ${res.guardians.join(',')}`, initiator: 'guardians' };
-  },
-  async 'recovery.cancel'(k, b) {
-    return { ...(await k.client.cancelRecovery(sign(k, b, false))), label: 'recovery cancelled' };
-  },
-  async 'recovery.finalize'(k) {
-    return { ...(await finalizeRecovery(k)), label: 'recovery finalized', initiator: 'anyone' };
-  },
-};
-
-const short = (a) => (String(a).length > 12 ? `${String(a).slice(0, 5)}…${String(a).slice(-4)}` : a);
 
 // ---------------------------------------------------------------------------
 // HTTP
@@ -168,7 +68,7 @@ async function readBody(req) {
   let s = '';
   for await (const chunk of req) {
     s += chunk;
-    if (s.length > 64 * 1024) throw new Error('body too large');
+    if (s.length > 512 * 1024) throw new Error('body too large');
   }
   return s ? JSON.parse(s) : {};
 }
@@ -176,6 +76,22 @@ async function readBody(req) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   try {
+    if (url.pathname === '/api/rpc' || url.pathname === '/api/friendbot') {
+      // Relay for accounts whose keys live in the browser (no dashboard token:
+      // it carries only public, already-signed requests).
+      try {
+        const net = url.searchParams.get('network') ?? 'testnet';
+        const out =
+          url.pathname === '/api/rpc'
+            ? req.method === 'POST'
+              ? await relayRpc(net, JSON.stringify(await readBody(req)))
+              : (() => { throw new RelayError(405, 'POST only'); })()
+            : await relayFriendbot(net, url.searchParams.get('addr'));
+        return send(res, out.status, out.text, 'application/json; charset=utf-8');
+      } catch (e) {
+        return send(res, e instanceof RelayError ? e.status : 502, { error: e.message });
+      }
+    }
     if (url.pathname.startsWith('/api/')) {
       if (!readOnly && req.headers['x-grypt-token'] !== token) return send(res, 401, { error: 'missing or invalid dashboard token' });
       if (req.method === 'GET' && url.pathname === '/api/networks') return send(res, 200, await readNetworks({ readOnly, defaultNetwork }));

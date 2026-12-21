@@ -1,10 +1,11 @@
 # Getting started with Grypt
 
-A step-by-step guide for your first visit. You can do Part 1 in a browser in five minutes, with nothing to install. Parts 2 and 3 take about fifteen minutes on your own computer and cost nothing, because they run on Stellar testnet.
+A step-by-step guide for your first visit. Parts 1 and 2 happen entirely in your browser: no terminal, nothing to install, and on testnet nothing to pay. Part 3 connects your own agent program, and Part 4 moves to mainnet with real XLM.
 
 - [The idea in one minute](#the-idea-in-one-minute)
 - [Part 1. Explore the live demo (browser only)](#part-1-explore-the-live-demo-browser-only)
-- [Part 2. Run your own Grypt account on testnet](#part-2-run-your-own-grypt-account-on-testnet)
+- [Part 2. Create your own account in the browser](#part-2-create-your-own-account-in-the-browser)
+- [Prefer the terminal? The CLI route](#prefer-the-terminal-the-cli-route)
 - [Part 3. Let an AI agent spend from it](#part-3-let-an-ai-agent-spend-from-it)
 - [Part 4. Move to mainnet (real money)](#part-4-move-to-mainnet-real-money)
 - [What to do when…](#what-to-do-when)
@@ -79,13 +80,62 @@ Two guardians hold post-quantum keys. Both must sign to start a recovery. Then a
 
 ### Step 8. Peek at mainnet
 
-Click **Mainnet** in the sidebar. No public mainnet account is shown yet. The page checks that mainnet runs protocol 30 (needed for post-quantum signatures) and lists the deploy steps. Switch back with **Testnet**.
+Click **Mainnet** in the sidebar. No public mainnet demo account is shown. The page checks that mainnet runs protocol 30 (needed for post-quantum signatures); Part 4 shows how to create your own mainnet account. Switch back with **Testnet**.
 
 ---
 
-## Part 2. Run your own Grypt account on testnet
+## Part 2. Create your own account in the browser
 
-Now you hold the keys. Testnet XLM is free: the tools fund your accounts from Stellar's testnet faucet ("friendbot").
+Now you hold the keys, and you still don't need a terminal. Testnet XLM is free.
+
+### Step 1. Open "My account"
+
+In the dashboard sidebar, under the Testnet / Mainnet switch, click **My account** (or go straight to [grypt.vercel.app/app/?account=mine](https://grypt.vercel.app/app/?account=mine)). **Demo** takes you back to the public account at any time.
+
+### Step 2. Choose a password and create the account
+
+Type a password (at least 8 characters) twice, leave **Move into the account** at 100 XLM and the **Recovery waiting period** at 1 day, and click **Create account**. A checklist shows each step as it happens, in about 20 seconds:
+
+1. check that the network supports post-quantum signatures (protocol 30);
+2. create your keys and encrypt them with your password: **3 approvers** (ML-DSA-44 + Ed25519, ML-DSA-65 + Ed25519, ML-DSA-87) and **2 guardians**;
+3. get free testnet XLM for fees from friendbot;
+4. find the Grypt contract code on-chain (or upload it);
+5. deploy your account;
+6. move the XLM into it.
+
+Your keys are made on your device and stored encrypted in this browser (PBKDF2 + AES-256-GCM). Only signed transactions leave the page. There is no password reset, so write the password down.
+
+### Step 3. Download the backup
+
+A red banner says **Save a backup**. Click **Download backup**: it saves a small `.json` file, encrypted with the same password. If you clear your browser or switch computers, use **Choose backup file** on the create screen to restore it. Without the file and the password, the account can't be controlled any more.
+
+### Step 4. Create an agent and give it a budget
+
+Click **New delegation** (top right). Fill in a name such as `shop-bot`, the limits (for example 1 XLM per payment, 5 a day, 20 in total), the payee address, the payment types and how long it is valid. Grypt creates the agent's own key and account, and approvers 1 and 3 sign the grant with their post-quantum keys. Granting needs two signatures by default, so one stolen key can't do it.
+
+The card appears under **Active**. Click it to see the policy, the allowance left today and in total, and the on-chain history.
+
+### Step 5. Try the controls
+
+Everything is a real transaction, signed in your browser:
+
+- **Drag** the agent card to *Paused*, then back to *Active*. Or use **Pause**, **Modify policy** and **Revoke now** in its drawer.
+- **Controls** board: test a payment against the policy (a free dry run that names the rule that would block it), set an account-wide **spending limit** and **velocity** limit, and **add XLM** to the account. The **Your keys** panel shows the fee wallet, its balance and your backup status.
+- **Emergency freeze** (bottom of the sidebar) stops every payment. Any one approver can freeze; unfreezing needs the post-quantum quorum.
+- **Recovery** board: start a guardian recovery, cancel it with one approver during the waiting period, or finish it once the period is over. New approver keys are created and saved in your vault.
+- **Signing as** (sidebar): choose which approvers sign and whether they use ML-DSA, Ed25519 or both.
+
+### Step 6. Lock and unlock
+
+Reloading the page, or clicking **Lock** in the Your keys panel, locks the account. Enter your password to unlock it again. A wrong password is refused and nothing is decrypted.
+
+All your keys sit in one browser for convenience. The contract itself supports approvers on separate devices: when you want that, click **Export for the CLI** in the Your keys panel (it downloads your keys unencrypted, so keep that file safe) and continue with the terminal route below.
+
+---
+
+## Prefer the terminal? The CLI route
+
+The same account can be run from the `grypt` command line, which suits scripts, servers and keeping approver keys on different machines.
 
 **You need:** [Node.js](https://nodejs.org) 20 or newer, [git](https://git-scm.com), and a terminal. Mac, Linux and Windows (WSL) all work.
 
@@ -163,7 +213,7 @@ The first command is a free dry run and is refused. The second is a real payment
 npm run dashboard
 ```
 
-Open the link it prints (`http://127.0.0.1:4020/app/?token=…`). The token stops other websites and users on your machine from using your dashboard. It's the same dashboard as Part 1, now with your account and every control switched on:
+Open the link it prints (`http://127.0.0.1:4020/app/?token=…`). The token stops other websites and users on your machine from using your dashboard. It's the same dashboard as Parts 1 and 2, now with your CLI account and every control switched on:
 
 - **New delegation** creates an agent and grants its budget from a form.
 - **Drag** an agent card to *Paused* or *Revoked*; each move is an on-chain transaction.
@@ -206,17 +256,26 @@ The agent plans with an LLM through Groq if you put `GROQ_API_KEY` in `.env` (co
 
 ### Use Grypt from your own agent
 
-```js
-import { loadContext, GryptPayer } from 'grypt';
+Open the agent's card on the Agents board and click **Show setup and secret key** under *Connect your agent*. It gives you everything your agent program needs:
 
-const k = loadContext();   // your deployment + keystore
-const payer = new GryptPayer({ client: k.client, agent: myAgentKeypair, keystore: k.keystore });
+```bash
+npm install github:TeevincsCrypt/grypt
+GRYPT_NETWORK=testnet
+GRYPT_ACCOUNT=C...          # your Grypt account
+GRYPT_AGENT_SECRET=S...     # the agent's own key: keep it out of git
+```
+
+```js
+import { Chain, GryptClient, GryptPayer, Keypair } from 'grypt';
+
+const client = new GryptClient({ contractId: process.env.GRYPT_ACCOUNT, chain: new Chain(process.env.GRYPT_NETWORK) });
+const payer = new GryptPayer({ client, agent: Keypair.fromSecret(process.env.GRYPT_AGENT_SECRET) });
 
 // Like fetch(), but answers an HTTP 402 by paying within the agent's budget.
 const { data, payment } = await payer.fetch('https://api.example.com/paid-endpoint');
 ```
 
-`GryptPayer` handles x402 and MPP challenges. If a payment would break the policy, it throws a readable error such as `AgentDailyCapExceeded` instead of paying. See the [README](../README.md#payment-protocols) for the protocol details.
+The agent key can only spend within its policy. It can't change the policy, touch other agents or unfreeze the account. `GryptPayer` handles x402 and MPP challenges. If a payment would break the policy, it throws a readable error such as `AgentPerTxLimitExceeded` instead of paying. If you used the CLI route, `loadContext()` reads your deployment and keystore for you. See the [README](../README.md#payment-protocols) for the protocol details.
 
 ---
 
@@ -236,7 +295,16 @@ Everything above works on Stellar mainnet too, with real XLM. Mainnet already ru
 
 About **50 XLM** covers deploying plus a small first budget. The XLM you put into the account stays yours. Keeping stored data alive for many months costs extra rent (roughly 400 XLM for 100 days on testnet, mostly for the contract code); if data expires it's archived and can be restored, not lost.
 
-**Steps:**
+**In the browser (no terminal):**
+
+1. Install the [Freighter](https://freighter.app) wallet extension, put XLM in it (for example, withdraw from an exchange), and set Freighter to **Mainnet**.
+2. In the dashboard, click **Mainnet**, then **My account**.
+3. Click **Connect Freighter**, choose a password, tick the box that says you understand this uses real XLM, and click **Create account**. Freighter asks you to approve each transaction: the code upload (only if Grypt isn't on mainnet yet), the deploy, and moving XLM in.
+4. Download the backup, then create agents as in Part 2. On mainnet a new agent account is funded with a little XLM from your Freighter wallet.
+
+Freighter only pays fees and the XLM you move in. Your Grypt approver keys stay encrypted in the browser, as on testnet.
+
+**From the terminal:**
 
 1. Get XLM into a Stellar wallet you control (for example, withdraw from an exchange). This wallet pays the fees. Have its secret key (`S…`) ready, and never paste it anywhere but your own terminal.
 2. Run:
@@ -246,7 +314,7 @@ About **50 XLM** covers deploying plus a small first budget. The XLM you put int
    npx grypt -n mainnet agent create my-bot --fund 2
    npx grypt -n mainnet agent grant my-bot --max-per-tx 1 --daily 5 --total 10 --to G...
    ```
-3. In the dashboard, click **Mainnet** in the sidebar.
+3. Run `npm run dashboard` and click **Mainnet** in the sidebar.
 
 Mainnet keys are kept in their own file (`.grypt/mainnet/keystore.json`), apart from the testnet keys. Before you trust it with real money: back up that file somewhere safe and offline, put approver keys on separate devices, and start with small amounts. The contract hasn't had a security audit yet. More in the [README Mainnet section](../README.md#mainnet).
 
@@ -256,16 +324,17 @@ Mainnet keys are kept in their own file (`.grypt/mainnet/keystore.json`), apart 
 
 | Situation | Do this |
 | --- | --- |
-| An agent behaves oddly | `npx grypt agent pause <agent> -a approver-2` (or drag its card to *Paused*). Resume later with the quorum. |
+| An agent behaves oddly | Drag its card to *Paused*, or `npx grypt agent pause <agent> -a approver-2` . Resume later with the quorum. |
 | An agent's key may be stolen | `npx grypt agent revoke <agent> -a approver-2`. Instant, one approver. |
 | You don't know what's going on | `npx grypt freeze "<reason>" -a approver-2` stops every payment from the account, agents and humans alike. |
 | A payment was refused | Run the same payment through `npx grypt can-pay …` or the dashboard dry run: it names the rule that blocked it. |
 | You want to give an agent more room | `npx grypt agent update <agent> …` with the full new policy (the same options as `agent grant`; it replaces the old one). Usage so far is kept and the policy version goes up. |
+| You cleared the browser or changed computers | **My account** → **Choose backup file**, then unlock with your password. |
 | You lost approver keys | Your guardians start recovery (`npx grypt recovery initiate`), wait out the delay, then `recovery finalize` installs new approvers. |
 | You see a recovery you didn't start | Cancel it during the delay with any one approver: `npx grypt recovery cancel -a approver-2`. |
 | You want proof of what happened | `npx grypt history`, or `npx grypt receipt <id>`, or the Activity board. Everything links to stellar.expert. |
 
-Add `--help` to any command for all its options, and `-n mainnet` to work on mainnet.
+Every row also works from the dashboard (Agents, Controls and Recovery boards). For the CLI, add `--help` to any command for all its options, and `-n mainnet` to work on mainnet.
 
 ---
 

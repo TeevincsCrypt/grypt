@@ -179,21 +179,47 @@ export class Keystore {
     return fs.existsSync(file);
   }
 
-  save() {
-    fs.mkdirSync(path.dirname(this.file), { recursive: true });
-    const data = {
+  toJSON() {
+    return {
       operator: this.operator,
       approvers: this.approvers.map((a) => a.toJSON()),
       guardians: this.guardians.map((g) => g.toJSON()),
       agents: this.agents,
       sessionKeys: this.sessionKeys,
     };
-    fs.writeFileSync(this.file, JSON.stringify(data, null, 2), { mode: 0o600 });
   }
 
+  save() {
+    fs.mkdirSync(path.dirname(this.file), { recursive: true });
+    fs.writeFileSync(this.file, JSON.stringify(this.toJSON(), null, 2), { mode: 0o600 });
+  }
+
+  /** Fee payer: a Keypair, or a wallet signer (see `Chain.signTx`). */
   operatorKeypair() {
     if (!this.operator) throw new Error('keystore has no operator account (run `grypt keys init`)');
     return Keypair.fromSecret(this.operator);
+  }
+
+  // Approver keys proposed by a pending guardian recovery, kept until it is
+  // finalized (pending-recovery.json next to the keystore).
+  get pendingRecoveryFile() {
+    return this.file.replace(/keystore\.json$/, 'pending-recovery.json');
+  }
+
+  hasPendingRecovery() {
+    return fs.existsSync(this.pendingRecoveryFile);
+  }
+
+  savePendingRecovery(approvers) {
+    fs.writeFileSync(this.pendingRecoveryFile, JSON.stringify(approvers.map((a) => a.toJSON()), null, 2), { mode: 0o600 });
+  }
+
+  /** Returns the pending approvers (or null) and forgets them. */
+  takePendingRecovery() {
+    if (!this.hasPendingRecovery()) return null;
+    const list = JSON.parse(fs.readFileSync(this.pendingRecoveryFile, 'utf8')).map((a) => new Approver(a));
+    fs.unlinkSync(this.pendingRecoveryFile);
+    return list;
   }
 
   approver(selector) {

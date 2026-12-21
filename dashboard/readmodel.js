@@ -1,7 +1,6 @@
 // Read models for the dashboard, shared by the local server (with keystore)
 // and the public read-only deployment (no keys at all, e.g. on Vercel).
 
-import fs from 'node:fs';
 import { Keypair } from '@stellar/stellar-sdk';
 import { fetchEvents, buildTimeline, loadTimelineArchive, mergeTimelines, loadContext, NETWORK_NAMES } from '../sdk/index.js';
 
@@ -41,7 +40,7 @@ export async function overview(k, { readOnly = false } = {}) {
           approvers: ks.approvers.map((a) => ({ id: a.id, label: a.label, pq: a.pq?.level ?? null, ed: !!a.ed })),
           guardians: ks.guardians.map((g) => g.label),
           agents: ks.agents.map((a) => ({ label: a.label, address: keyOf(a.secret) })),
-          pendingRecoveryKeys: fs.existsSync(ks.file.replace(/keystore\.json$/, 'pending-recovery.json')),
+          pendingRecoveryKeys: ks.hasPendingRecovery(),
         },
     deployment: {
       wasmHash: k.deployment?.wasmHash,
@@ -63,7 +62,8 @@ export async function history(k, { readOnly = false } = {}) {
   // Public RPC keeps ~7 days of events; older entries come from the archive
   // written by scripts/snapshot-history.js.
   const live = buildTimeline(events, { agentLabel });
-  return mergeTimelines(loadTimelineArchive(k.network), live).reverse();
+  const archive = loadTimelineArchive(k.network, k.client.contractId);
+  return mergeTimelines(archive, live).reverse();
 }
 
 async function protocolOf(chain) {

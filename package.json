@@ -23,7 +23,8 @@
     "agent": "node agent/agent.js",
     "dashboard": "node dashboard/server.js",
     "demo": "node scripts/demo.js",
-    "build:guide": "node scripts/build-guide.mjs"
+    "build:guide": "node scripts/build-guide.mjs",
+    "build:web": "node scripts/build-web.mjs"
   },
   "dependencies": {
     "@noble/post-quantum": "0.8.0",
@@ -31,6 +32,9 @@
     "commander": "^14.0.3"
   },
   "devDependencies": {
+    "@stellar/freighter-api": "^6.0.2",
+    "buffer": "^6.0.3",
+    "esbuild": "^0.28.2",
     "marked": "^15.0.12"
   }
 }

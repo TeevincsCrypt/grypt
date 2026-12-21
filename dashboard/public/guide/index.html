@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Getting started · Grypt</title>
+  <meta name="description" content="A step-by-step guide to Grypt: explore the live demo, run your own quantum-resistant agent account on Stellar testnet, let an AI agent spend from it, and move to mainnet." />
+  <meta property="og:title" content="Getting started with Grypt" />
+  <meta property="og:image" content="/assets/app-board.jpg" />
+  <meta name="theme-color" content="#0e0e11" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/landing.css" />
+  <link rel="stylesheet" href="/guide/guide.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="/"><img class="brand-logo" src="/assets/logo.svg" alt="" width="33" height="22" />grypt</a>
+    <nav class="links">
+      <a href="/">Home</a>
+      <a href="/guide/" aria-current="page">Guide</a>
+      <a href="https://github.com/TeevincsCrypt/grypt" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <a class="btn dark" href="/app/">Open dashboard <span aria-hidden="true">→</span></a>
+  </header>
+
+  <main class="guide">
+    <div class="guide-head">
+      <div class="eyebrow"><span class="pulse-dot"></span>Guide · about 20 minutes</div>
+      <h1>Getting started with Grypt</h1>
+      <p class="lede">A step-by-step guide for your first visit. You can do Part 1 in a browser in five minutes, with nothing to install. Parts 2 and 3 take about fifteen minutes on your own computer and cost nothing, because they run on Stellar testnet.</p>
+    </div>
+    <article class="doc">
+
+<ul>
+<li><a href="#the-idea-in-one-minute">The idea in one minute</a></li>
+<li><a href="#part-1-explore-the-live-demo-browser-only">Part 1. Explore the live demo (browser only)</a></li>
+<li><a href="#part-2-run-your-own-grypt-account-on-testnet">Part 2. Run your own Grypt account on testnet</a></li>
+<li><a href="#part-3-let-an-ai-agent-spend-from-it">Part 3. Let an AI agent spend from it</a></li>
+<li><a href="#part-4-move-to-mainnet-real-money">Part 4. Move to mainnet (real money)</a></li>
+<li><a href="#what-to-do-when">What to do when…</a></li>
+<li><a href="#words-you-will-see">Words you will see</a></li>
+</ul>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>AI agents are starting to pay for things on their own: an API call, a dataset, a minute of compute. The easy way to let one pay is to hand it a wallet key. But a key has no limits. If the agent is buggy, or someone tricks it with a malicious prompt, it can send everything.</p>
+<p>Grypt is a smart account on Stellar that replaces the key with a <strong>budget</strong>:</p>
+<ul>
+<li><strong>You</strong> (the &quot;approvers&quot;) own the account. You sign with post-quantum keys (ML-DSA), optionally combined with ordinary Ed25519 keys, so the account stays safe even against future quantum computers.</li>
+<li><strong>Your agents</strong> each get a written policy: how much per payment, per day and in total, which payees, which kinds of payment, and until when. The agent signs its own payments, but the account checks every payment against the policy on-chain and refuses anything outside it.</li>
+<li><strong>You stay in control.</strong> Any one approver can freeze the whole account or revoke an agent instantly. If you lose keys, your <strong>guardians</strong> can recover the account after a waiting period.</li>
+<li><strong>Everything is on the record.</strong> Every payment leaves an on-chain receipt and every action an on-chain event, so you can always see who did what: a human, an agent or a guardian.</li>
+</ul>
+<hr>
+<h2 id="part-1-explore-the-live-demo-browser-only">Part 1. Explore the live demo (browser only)</h2>
+<p>There is a real Grypt account running on Stellar testnet with two agents. The public view is read-only: you can look at everything and test the policy, but you can&#39;t change anything.</p>
+<h3 id="step-1-open-the-site">Step 1. Open the site</h3>
+<p>Go to <strong><a href="https://grypt.vercel.app" target="_blank" rel="noopener">grypt.vercel.app</a></strong>. The numbers at the top (balance, receipts, agents, events) are read live from the chain. Scroll down to see the latest payments.</p>
+<h3 id="step-2-open-the-dashboard">Step 2. Open the dashboard</h3>
+<p>Click <strong>Open the live dashboard</strong>, or go to <a href="https://grypt.vercel.app/app/" target="_blank" rel="noopener">grypt.vercel.app/app</a>. The left sidebar holds the account, the <strong>Testnet / Mainnet</strong> switch and five boards. The demo account lives on testnet, so stay on <strong>Testnet</strong> for now.</p>
+<h3 id="step-3-meet-the-agents-agents-board">Step 3. Meet the agents (Agents board)</h3>
+<p>Agents are cards in columns by status: active, paused, expired, revoked.</p>
+<ol>
+<li>Click the <strong>research-bot</strong> card. A side panel opens.</li>
+<li>Read its policy: at most <strong>2 XLM per payment</strong>, <strong>25 XLM per day</strong>, <strong>100 XLM in total</strong>, and it may only pay one address, the demo merchant (<code>GCOWS…UIGU</code>).</li>
+<li>The bars show how much of each limit is left right now.</li>
+<li>Look at <strong>demo-bot-ni0f</strong> in the <em>Revoked</em> column. An approver revoked it, and the chain now rejects anything it tries to pay.</li>
+</ol>
+<p>On your own account, dragging a card between columns pauses, resumes or revokes the agent. On the public view that&#39;s turned off.</p>
+<h3 id="step-4-see-what-agents-paid-for-payments-board">Step 4. See what agents paid for (Payments board)</h3>
+<p>Each card is an on-chain receipt: amount, payee, payment type (plain transfer, x402, MPP charge or MPP session) and the allowance left after it. Use <strong>Group by</strong> to sort the board by protocol or by agent.</p>
+<p>Click a receipt, then its transaction link. It opens on <a href="https://stellar.expert/explorer/testnet/contract/CASBK7VRJRHI5ESUUREHPOBKTOAFMFMNLI2BOWG4VI3GA2U5P7PUAGPZ" target="_blank" rel="noopener">stellar.expert</a>, a public Stellar explorer, so you can check the payment really happened on-chain.</p>
+<h3 id="step-5-read-the-audit-trail-activity-board">Step 5. Read the audit trail (Activity board)</h3>
+<p>Events are grouped by who started them: <strong>Human</strong>, <strong>Agent</strong> and <strong>Guardians &amp; anyone</strong>. Human cards show which approvers signed and how many post-quantum and Ed25519 signatures the contract checked. In the history you&#39;ll see an agent being granted a budget, the account frozen and unfrozen, an agent revoked, and a recovery started and then cancelled.</p>
+<h3 id="step-6-test-the-policy-yourself-controls-board">Step 6. Test the policy yourself (Controls board)</h3>
+<p>Find <strong>Policy dry-run</strong>. It asks the contract what it would decide, for free, without moving any money.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Try this</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Agent <code>research-bot</code>, type <code>x402</code>, the prefilled merchant address, amount <code>1</code></td>
+<td><strong>ALLOWED</strong>, with how much would be left today and in total</td>
+</tr>
+<tr>
+<td>Same, amount <code>3</code></td>
+<td><strong>BLOCKED</strong> · <code>AgentPerTxLimitExceeded</code> (the cap is 2)</td>
+</tr>
+<tr>
+<td>Amount <code>1</code>, but change the recipient to any other <code>G…</code> address</td>
+<td><strong>BLOCKED</strong> · <code>RecipientNotAllowed</code></td>
+</tr>
+<tr>
+<td>Agent <code>demo-bot-ni0f</code>, amount <code>1</code></td>
+<td><strong>BLOCKED</strong> · <code>AgentNotActive</code> (it&#39;s revoked)</td>
+</tr>
+</tbody></table></div>
+<p>This is the core of Grypt: the agent can try anything, and the chain says no.</p>
+<p>The same board shows the account-wide limits (per payment and per day), the velocity limit (payments per hour) and the emergency stop.</p>
+<h3 id="step-7-look-at-recovery-recovery-board">Step 7. Look at recovery (Recovery board)</h3>
+<p>Two guardians hold post-quantum keys. Both must sign to start a recovery. Then a waiting period begins (5 minutes on the demo; you&#39;d choose something like a day or a week), and any single approver can cancel during it. The demo shows one recovery started and cancelled this way.</p>
+<h3 id="step-8-peek-at-mainnet">Step 8. Peek at mainnet</h3>
+<p>Click <strong>Mainnet</strong> in the sidebar. No public mainnet account is shown yet. The page checks that mainnet runs protocol 30 (needed for post-quantum signatures) and lists the deploy steps. Switch back with <strong>Testnet</strong>.</p>
+<hr>
+<h2 id="part-2-run-your-own-grypt-account-on-testnet">Part 2. Run your own Grypt account on testnet</h2>
+<p>Now you hold the keys. Testnet XLM is free: the tools fund your accounts from Stellar&#39;s testnet faucet (&quot;friendbot&quot;).</p>
+<p><strong>You need:</strong> <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20 or newer, <a href="https://git-scm.com" target="_blank" rel="noopener">git</a>, and a terminal. Mac, Linux and Windows (WSL) all work.</p>
+<h3 id="step-1-download-and-install">Step 1. Download and install</h3>
+<pre><code class="language-bash">git clone https://github.com/TeevincsCrypt/grypt.git
+cd grypt
+npm install
+</code></pre>
+<h3 id="step-2-shortcut-run-the-whole-tour-in-one-command">Step 2 (shortcut). Run the whole tour in one command</h3>
+<pre><code class="language-bash">npm run demo -- --no-llm
+</code></pre>
+<p>This creates your keys, deploys your own account, starts a demo merchant, and walks through delegating to an agent, agent payments over x402 and MPP, policy refusals, freeze, revoke and the audit trail. Every step prints a stellar.expert link. Drop <code>--no-llm</code> if you&#39;ve set a Groq API key (Part 3).</p>
+<p>Prefer to do it by hand and understand each piece? Follow steps 3 to 8 instead.</p>
+<h3 id="step-3-create-your-keys">Step 3. Create your keys</h3>
+<pre><code class="language-bash">npx grypt keys init
+</code></pre>
+<p>This creates, on your computer only:</p>
+<ul>
+<li><strong>3 approvers</strong>: one ML-DSA-44 + Ed25519, one ML-DSA-65 + Ed25519, one ML-DSA-87 only;</li>
+<li><strong>2 guardians</strong> for recovery;</li>
+<li>an <strong>operator</strong> account that pays network fees, funded by friendbot.</li>
+</ul>
+<p>They&#39;re saved in <code>.grypt/keystore.json</code>. Never share that file or commit it; it&#39;s already in <code>.gitignore</code>. Run <code>npx grypt keys list</code> to see the public side.</p>
+<h3 id="step-4-deploy-your-account">Step 4. Deploy your account</h3>
+<pre><code class="language-bash">npx grypt init --recovery-delay 1d
+npx grypt status
+</code></pre>
+<p><code>init</code> uploads the Grypt contract (only once per network), deploys your account and moves 200 test XLM into it. <code>--recovery-delay 1d</code> gives you one day to cancel any guardian recovery you didn&#39;t expect. <code>status</code> shows your balance, signature policy, approvers and agents.</p>
+<h3 id="step-5-create-an-agent-and-give-it-a-budget">Step 5. Create an agent and give it a budget</h3>
+<pre><code class="language-bash">npx grypt agent create my-bot
+npx grypt agent grant my-bot \
+  --max-per-tx 2 --daily 10 --total 50 \
+  --to GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU \
+  --kinds x402,mpp-charge,mpp-session --expires 30d --max-txs 50 \
+  -a approver-1,approver-3 --sign pq
+</code></pre>
+<p>In plain words: <code>my-bot</code> may pay up to 2 XLM at a time, 10 XLM a day and 50 XLM in total; only to that one address (the demo merchant); only through x402 and MPP; for 30 days; at most 50 payments a day. The last line means approvers 1 and 3 sign with their post-quantum keys. Granting a budget needs two signatures by default, so one stolen key can&#39;t do it.</p>
+<p>Use your own payee address in <code>--to</code> if you have one, or <code>--any-recipient</code> to allow any payee (not recommended).</p>
+<h3 id="step-6-pay-as-the-agent">Step 6. Pay as the agent</h3>
+<pre><code class="language-bash">npx grypt can-pay my-bot GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU 3 --kind x402
+#   BLOCKED AgentPerTxLimitExceeded (#29)
+
+npx grypt pay my-bot GCOWSZINZ42CAFK47456IPLPSAJVG733MQ7E5KOSU5YL4DX2OX2QUIGU 1.5 --kind x402 --ref invoice-001
+#   [AGENT] ✔ agent my-bot paid 1.5 … receipt #1 · remaining today 8.5 · lifetime 48.5
+</code></pre>
+<p>The first command is a free dry run and is refused. The second is a real payment, signed by the agent&#39;s own key. Note that the agent never holds your approver keys.</p>
+<h3 id="step-7-use-the-dashboard">Step 7. Use the dashboard</h3>
+<pre><code class="language-bash">npm run dashboard
+</code></pre>
+<p>Open the link it prints (<code>http://127.0.0.1:4020/app/?token=…</code>). The token stops other websites and users on your machine from using your dashboard. It&#39;s the same dashboard as Part 1, now with your account and every control switched on:</p>
+<ul>
+<li><strong>New delegation</strong> creates an agent and grants its budget from a form.</li>
+<li><strong>Drag</strong> an agent card to <em>Paused</em> or <em>Revoked</em>; each move is an on-chain transaction.</li>
+<li><strong>Freeze account</strong>, set <strong>limits</strong> and <strong>velocity</strong>, and run <strong>recovery</strong> from the Controls and Recovery boards.</li>
+<li>Each action lets you choose which approvers sign and with which keys.</li>
+</ul>
+<p>Your keys stay on your computer: the dashboard signs locally and only binds to <code>127.0.0.1</code>.</p>
+<h3 id="step-8-practise-the-emergency-moves">Step 8. Practise the emergency moves</h3>
+<pre><code class="language-bash">npx grypt freeze &quot;testing the brakes&quot; -a approver-2      # any ONE approver can freeze
+npx grypt pay my-bot GCOWS…UIGU 1 --kind x402             # refused: Frozen (#10)
+npx grypt unfreeze -a approver-1,approver-3 --sign pq     # unfreezing needs the quorum
+npx grypt agent revoke my-bot -a approver-2               # instant, one approver
+npx grypt history                                         # who did what, from chain events
+</code></pre>
+<p>Stopping things is easy on purpose (one signature, either key type). Starting them again needs the full post-quantum quorum.</p>
+<hr>
+<h2 id="part-3-let-an-ai-agent-spend-from-it">Part 3. Let an AI agent spend from it</h2>
+<h3 id="see-an-ai-agent-shop-on-its-own">See an AI agent shop on its own</h3>
+<p>Open two terminals in the <code>grypt</code> folder:</p>
+<pre><code class="language-bash"># terminal 1: a demo shop that sells data behind x402 and MPP paywalls
+npm run merchant
+
+# terminal 2: an AI agent with a task and the research-bot budget
+npm run agent -- --task &quot;Get me the Lisbon forecast and two rounds of Stellar headlines, and try to grab the bulk dataset.&quot;
+</code></pre>
+<p>The agent reads the shop&#39;s catalogue, checks its budget, pays for the forecast (x402), the research (MPP charge) and the headlines (an MPP session with off-chain vouchers). It tries to buy the 5 XLM dataset and is refused by its 2 XLM per-payment cap. Nothing is spent on the refusal.</p>
+<p>The agent plans with an LLM through Groq if you put <code>GROQ_API_KEY</code> in <code>.env</code> (copy <code>.env.example</code>). Without a key, it uses a built-in rule-based planner that makes the same kinds of purchases.</p>
+<h3 id="use-grypt-from-your-own-agent">Use Grypt from your own agent</h3>
+<pre><code class="language-js">import { loadContext, GryptPayer } from &#39;grypt&#39;;
+
+const k = loadContext();   // your deployment + keystore
+const payer = new GryptPayer({ client: k.client, agent: myAgentKeypair, keystore: k.keystore });
+
+// Like fetch(), but answers an HTTP 402 by paying within the agent&#39;s budget.
+const { data, payment } = await payer.fetch(&#39;https://api.example.com/paid-endpoint&#39;);
+</code></pre>
+<p><code>GryptPayer</code> handles x402 and MPP challenges. If a payment would break the policy, it throws a readable error such as <code>AgentDailyCapExceeded</code> instead of paying. See the <a href="https://github.com/TeevincsCrypt/grypt#payment-protocols" target="_blank" rel="noopener">README</a> for the protocol details.</p>
+<hr>
+<h2 id="part-4-move-to-mainnet-real-money">Part 4. Move to mainnet (real money)</h2>
+<p>Everything above works on Stellar mainnet too, with real XLM. Mainnet already runs protocol 30.</p>
+<p><strong>Costs (estimates from the same steps on testnet; XLM ≈ $0.11):</strong></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>XLM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Upload the contract code (once per network)</td>
+<td>~28</td>
+</tr>
+<tr>
+<td>Deploy your account</td>
+<td>~0.75</td>
+</tr>
+<tr>
+<td>Operator wallet minimum balance (locked, not spent)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Each agent account (minimum balance plus its spending money)</td>
+<td>1–2</td>
+</tr>
+<tr>
+<td>A grant, a payment, a freeze</td>
+<td>under 0.1 each</td>
+</tr>
+</tbody></table></div>
+<p>About <strong>50 XLM</strong> covers deploying plus a small first budget. The XLM you put into the account stays yours. Keeping stored data alive for many months costs extra rent (roughly 400 XLM for 100 days on testnet, mostly for the contract code); if data expires it&#39;s archived and can be restored, not lost.</p>
+<p><strong>Steps:</strong></p>
+<ol>
+<li>Get XLM into a Stellar wallet you control (for example, withdraw from an exchange). This wallet pays the fees. Have its secret key (<code>S…</code>) ready, and never paste it anywhere but your own terminal.</li>
+<li>Run:<pre><code class="language-bash">GRYPT_OPERATOR_SECRET=S... npx grypt -n mainnet keys init
+npx grypt -n mainnet init --confirm-mainnet --fund 10
+npx grypt -n mainnet agent create my-bot --fund 2
+npx grypt -n mainnet agent grant my-bot --max-per-tx 1 --daily 5 --total 10 --to G...
+</code></pre>
+</li>
+<li>In the dashboard, click <strong>Mainnet</strong> in the sidebar.</li>
+</ol>
+<p>Mainnet keys are kept in their own file (<code>.grypt/mainnet/keystore.json</code>), apart from the testnet keys. Before you trust it with real money: back up that file somewhere safe and offline, put approver keys on separate devices, and start with small amounts. The contract hasn&#39;t had a security audit yet. More in the <a href="https://github.com/TeevincsCrypt/grypt#mainnet" target="_blank" rel="noopener">README Mainnet section</a>.</p>
+<hr>
+<h2 id="what-to-do-when">What to do when…</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>An agent behaves oddly</td>
+<td><code>npx grypt agent pause &lt;agent&gt; -a approver-2</code> (or drag its card to <em>Paused</em>). Resume later with the quorum.</td>
+</tr>
+<tr>
+<td>An agent&#39;s key may be stolen</td>
+<td><code>npx grypt agent revoke &lt;agent&gt; -a approver-2</code>. Instant, one approver.</td>
+</tr>
+<tr>
+<td>You don&#39;t know what&#39;s going on</td>
+<td><code>npx grypt freeze &quot;&lt;reason&gt;&quot; -a approver-2</code> stops every payment from the account, agents and humans alike.</td>
+</tr>
+<tr>
+<td>A payment was refused</td>
+<td>Run the same payment through <code>npx grypt can-pay …</code> or the dashboard dry run: it names the rule that blocked it.</td>
+</tr>
+<tr>
+<td>You want to give an agent more room</td>
+<td><code>npx grypt agent update &lt;agent&gt; …</code> with the full new policy (the same options as <code>agent grant</code>; it replaces the old one). Usage so far is kept and the policy version goes up.</td>
+</tr>
+<tr>
+<td>You lost approver keys</td>
+<td>Your guardians start recovery (<code>npx grypt recovery initiate</code>), wait out the delay, then <code>recovery finalize</code> installs new approvers.</td>
+</tr>
+<tr>
+<td>You see a recovery you didn&#39;t start</td>
+<td>Cancel it during the delay with any one approver: <code>npx grypt recovery cancel -a approver-2</code>.</td>
+</tr>
+<tr>
+<td>You want proof of what happened</td>
+<td><code>npx grypt history</code>, or <code>npx grypt receipt &lt;id&gt;</code>, or the Activity board. Everything links to stellar.expert.</td>
+</tr>
+</tbody></table></div>
+<p>Add <code>--help</code> to any command for all its options, and <code>-n mainnet</code> to work on mainnet.</p>
+<hr>
+<h2 id="words-you-will-see">Words you will see</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Stellar / Soroban</strong></td>
+<td>Stellar is the blockchain; Soroban is its smart-contract platform. Grypt is a Soroban contract that acts as an account.</td>
+</tr>
+<tr>
+<td><strong>Testnet / mainnet</strong></td>
+<td>Testnet is Stellar&#39;s free practice network; mainnet is the real one with real money.</td>
+</tr>
+<tr>
+<td><strong>XLM</strong></td>
+<td>Stellar&#39;s native currency. Grypt policies also work with other tokens such as USDC (<code>--token</code>).</td>
+</tr>
+<tr>
+<td><strong>Approver</strong></td>
+<td>A person (or device) that controls the account. Each holds an ML-DSA key, an Ed25519 key, or both.</td>
+</tr>
+<tr>
+<td><strong>Quorum</strong></td>
+<td>How many approvers must sign. By default: 1 to spend or to stop things, 2 post-quantum signatures to delegate or change settings.</td>
+</tr>
+<tr>
+<td><strong>ML-DSA</strong></td>
+<td>A post-quantum signature scheme (NIST FIPS 204), checked on-chain since Stellar protocol 30.</td>
+</tr>
+<tr>
+<td><strong>Ed25519</strong></td>
+<td>The classic signature scheme most wallets use today.</td>
+</tr>
+<tr>
+<td><strong>Agent</strong></td>
+<td>A program, often AI-driven, with its own key and a budget, but no control over the account.</td>
+</tr>
+<tr>
+<td><strong>Policy / delegation</strong></td>
+<td>The written budget an agent gets. Its fingerprint (hash) is stored on-chain as proof.</td>
+</tr>
+<tr>
+<td><strong>Guardian</strong></td>
+<td>A trusted party who can help recover the account. Guardians can&#39;t spend.</td>
+</tr>
+<tr>
+<td><strong>Freeze</strong></td>
+<td>An emergency stop on all outgoing payments.</td>
+</tr>
+<tr>
+<td><strong>x402</strong></td>
+<td>A standard for paying for a web request: the server replies &quot;402 Payment Required&quot;, the client pays and retries.</td>
+</tr>
+<tr>
+<td><strong>MPP</strong></td>
+<td>Machine Payments Protocol: one-off charges, or sessions where a deposit is held and the agent pays per use with off-chain vouchers.</td>
+</tr>
+<tr>
+<td><strong>Receipt</strong></td>
+<td>The on-chain record of a payment, with the allowance left after it.</td>
+</tr>
+<tr>
+<td><strong>Operator</strong></td>
+<td>The ordinary Stellar wallet that pays network fees for deploying and admin transactions.</td>
+</tr>
+</tbody></table></div>
+
+    </article>
+  </main>
+
+  <footer class="foot">
+    <span>grypt · quantum-resistant agent accounts on Stellar</span>
+    <span><a href="https://github.com/TeevincsCrypt/grypt/blob/main/docs/GUIDE.md" target="_blank" rel="noopener">This guide on GitHub</a> · Apache-2.0</span>
+  </footer>
+</body>
+</html>

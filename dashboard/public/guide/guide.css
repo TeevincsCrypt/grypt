@@ -1,0 +1,27 @@
+/* Guide page: a readable article card on the landing background. */
+.guide { max-width: 900px; margin: 0 auto; padding: 56px 20px 40px; }
+.guide-head { text-align: center; }
+.guide-head h1 { font-size: clamp(36px, 5.4vw, 58px); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 0; font-weight: 800; }
+.guide-head .lede { font-size: 18px; }
+.doc { margin-top: 36px; background: #fff; border-radius: 22px; padding: 44px clamp(20px, 5vw, 56px) 52px; box-shadow: 0 30px 80px rgba(40, 34, 110, .16); font-size: 16px; line-height: 1.65; color: var(--ink-2); }
+.doc > ul:first-child { columns: 2; column-gap: 28px; padding: 18px 22px 18px 40px; background: var(--board); border-radius: 14px; margin: 0 0 8px; font-weight: 500; }
+.doc > ul:first-child li { break-inside: avoid; margin: 3px 0; }
+.doc h2 { font-size: 28px; letter-spacing: -.025em; color: var(--ink); margin: 8px 0 14px; scroll-margin-top: 96px; }
+.doc h3 { font-size: 19px; letter-spacing: -.01em; color: var(--ink); margin: 30px 0 8px; scroll-margin-top: 96px; }
+.doc p, .doc ul, .doc ol { margin: 10px 0; }
+.doc li { margin: 4px 0; }
+.doc strong { color: var(--ink); }
+.doc a { color: var(--blue); font-weight: 500; }
+.doc a:hover { text-decoration: underline; }
+.doc hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0 34px; }
+.doc code { font-family: var(--mono); font-size: .86em; background: #f0f1f6; padding: 1px 6px; border-radius: 6px; color: #1d3f9e; }
+.doc pre { background: #0e0e11; color: #e7e7ee; border-radius: 14px; padding: 16px 18px; overflow-x: auto; margin: 14px 0; font-size: 13.5px; line-height: 1.6; }
+.doc pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+.doc .table { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 14px; }
+.doc table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+.doc th, .doc td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.doc th { background: var(--board); color: var(--ink); font-weight: 600; }
+.doc tr:last-child td { border-bottom: 0; }
+.links a[aria-current] { color: var(--ink); font-weight: 600; }
+.foot a { text-decoration: underline; }
+@media (max-width: 700px) { .doc > ul:first-child { columns: 1; } }

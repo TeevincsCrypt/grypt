@@ -51,6 +51,9 @@ code, .mono { font-family: var(--mono); }
 h1 { font-size: clamp(42px, 7vw, 82px); line-height: 1.02; letter-spacing: -.045em; margin: 22px 0 0; font-weight: 750; }
 h1 span { color: #fff; text-shadow: 0 2px 30px rgba(35, 84, 203, .3); }
 .lede { max-width: 680px; margin: 24px auto 0; font-size: 18.5px; color: #2f2e45; }
+.guide-link { margin: 18px 0 0; font-size: 15px; font-weight: 600; }
+.guide-link a { color: var(--ink); border-bottom: 1.5px solid rgba(14, 14, 17, .35); padding-bottom: 1px; }
+.guide-link a:hover { border-color: var(--ink); }
 .cta { display: flex; justify-content: center; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; max-width: 760px; margin: 48px auto 0; background: rgba(14, 14, 17, .08); border-radius: 16px; overflow: hidden; }
 .stats div { background: rgba(255, 255, 255, .55); padding: 16px 12px; }

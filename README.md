@@ -8,6 +8,8 @@ Grypt is a Soroban custom account. Humans control it with ML-DSA (FIPS 204) sign
 
 **Live:** [grypt.vercel.app](https://grypt.vercel.app) (landing page) · [grypt.vercel.app/app](https://grypt.vercel.app/app/) (read-only control plane on the testnet account)
 
+**New here?** Read the step-by-step [Getting started guide](docs/GUIDE.md) (also at [grypt.vercel.app/guide](https://grypt.vercel.app/guide/)).
+
 ![Grypt dashboard: activity board, human vs agent vs guardian actions](docs/dashboard.png)
 
 ---

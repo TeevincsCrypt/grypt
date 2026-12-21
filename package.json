@@ -22,11 +22,15 @@
     "merchant": "node agent/merchant.js",
     "agent": "node agent/agent.js",
     "dashboard": "node dashboard/server.js",
-    "demo": "node scripts/demo.js"
+    "demo": "node scripts/demo.js",
+    "build:guide": "node scripts/build-guide.mjs"
   },
   "dependencies": {
     "@noble/post-quantum": "0.8.0",
     "@stellar/stellar-sdk": "17.5.0",
     "commander": "^14.0.3"
+  },
+  "devDependencies": {
+    "marked": "^15.0.12"
   }
 }

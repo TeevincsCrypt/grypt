@@ -126,9 +126,16 @@
 <h3 id="step-3-download-the-backup">Step 3. Download the backup</h3>
 <p>A red banner says <strong>Save a backup</strong>. Click <strong>Download backup</strong>: it saves a small <code>.json</code> file, encrypted with the same password. If you clear your browser or switch computers, use <strong>Choose backup file</strong> on the create screen to restore it. Without the file and the password, the account can&#39;t be controlled any more.</p>
 <h3 id="step-4-create-an-agent-and-give-it-a-budget">Step 4. Create an agent and give it a budget</h3>
-<p>Click <strong>New delegation</strong> (top right). Fill in a name such as <code>shop-bot</code>, the limits (for example 1 XLM per payment, 5 a day, 20 in total), the payee address, the payment types and how long it is valid. Grypt creates the agent&#39;s own key and account, and approvers 1 and 3 sign the grant with their post-quantum keys. Granting needs two signatures by default, so one stolen key can&#39;t do it.</p>
+<p>Click <strong>New delegation</strong> (top right). Fill in a name such as <code>shop-bot</code>, the limits (for example 1 XLM per payment, 5 a day, 20 in total), the payee address, the payment types and how long it is valid. On a new testnet account the payee is filled in with the Grypt test shop (<code>GCOWS…UIGU</code>), so the next step works straight away. Grypt creates the agent&#39;s own key and account, and approvers 1 and 3 sign the grant with their post-quantum keys. Granting needs two signatures by default, so one stolen key can&#39;t do it.</p>
 <p>The card appears under <strong>Active</strong>. Click it to see the policy, the allowance left today and in total, and the on-chain history.</p>
-<h3 id="step-5-try-the-controls">Step 5. Try the controls</h3>
+<h3 id="step-5-watch-your-agent-pay">Step 5. Watch your agent pay</h3>
+<p>An agent only spends when a program uses its key, so the dashboard gives you one to try. Open the agent&#39;s card and find <strong>Try a payment</strong>:</p>
+<ul>
+<li><strong>Buy a forecast · 0.25 XLM.</strong> The agent buys a weather forecast from the Grypt test shop, a small paid API on testnet. It pays over x402 with its own key; your account checks the policy, settles the payment and writes an on-chain receipt. The forecast appears, the allowance bar moves, and the payment shows up on the <strong>Payments</strong> board.</li>
+<li><strong>Try the bulk dataset · 5 XLM.</strong> This is above the 1 XLM per-payment cap, so your account refuses it and names the rule (<code>AgentPerTxLimitExceeded</code>). Nothing is spent.</li>
+</ul>
+<p>If you gave the agent a different payee, the panel says so: click <strong>Allow the test shop</strong> to add the shop to its recipients (a policy update signed by your approvers), or press a button anyway to watch the refusal.</p>
+<h3 id="step-6-try-the-controls">Step 6. Try the controls</h3>
 <p>Everything is a real transaction, signed in your browser:</p>
 <ul>
 <li><strong>Drag</strong> the agent card to <em>Paused</em>, then back to <em>Active</em>. Or use <strong>Pause</strong>, <strong>Modify policy</strong> and <strong>Revoke now</strong> in its drawer.</li>
@@ -137,7 +144,7 @@
 <li><strong>Recovery</strong> board: start a guardian recovery, cancel it with one approver during the waiting period, or finish it once the period is over. New approver keys are created and saved in your vault.</li>
 <li><strong>Signing as</strong> (sidebar): choose which approvers sign and whether they use ML-DSA, Ed25519 or both.</li>
 </ul>
-<h3 id="step-6-lock-and-unlock">Step 6. Lock and unlock</h3>
+<h3 id="step-7-lock-and-unlock">Step 7. Lock and unlock</h3>
 <p>Reloading the page, or clicking <strong>Lock</strong> in the Your keys panel, locks the account. Enter your password to unlock it again. A wrong password is refused and nothing is decrypted.</p>
 <p>All your keys sit in one browser for convenience. The contract itself supports approvers on separate devices: when you want that, click <strong>Export for the CLI</strong> in the Your keys panel (it downloads your keys unencrypted, so keep that file safe) and continue with the terminal route below.</p>
 <hr>

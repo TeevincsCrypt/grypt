@@ -111,11 +111,20 @@ A red banner says **Save a backup**. Click **Download backup**: it saves a small
 
 ### Step 4. Create an agent and give it a budget
 
-Click **New delegation** (top right). Fill in a name such as `shop-bot`, the limits (for example 1 XLM per payment, 5 a day, 20 in total), the payee address, the payment types and how long it is valid. Grypt creates the agent's own key and account, and approvers 1 and 3 sign the grant with their post-quantum keys. Granting needs two signatures by default, so one stolen key can't do it.
+Click **New delegation** (top right). Fill in a name such as `shop-bot`, the limits (for example 1 XLM per payment, 5 a day, 20 in total), the payee address, the payment types and how long it is valid. On a new testnet account the payee is filled in with the Grypt test shop (`GCOWS…UIGU`), so the next step works straight away. Grypt creates the agent's own key and account, and approvers 1 and 3 sign the grant with their post-quantum keys. Granting needs two signatures by default, so one stolen key can't do it.
 
 The card appears under **Active**. Click it to see the policy, the allowance left today and in total, and the on-chain history.
 
-### Step 5. Try the controls
+### Step 5. Watch your agent pay
+
+An agent only spends when a program uses its key, so the dashboard gives you one to try. Open the agent's card and find **Try a payment**:
+
+- **Buy a forecast · 0.25 XLM.** The agent buys a weather forecast from the Grypt test shop, a small paid API on testnet. It pays over x402 with its own key; your account checks the policy, settles the payment and writes an on-chain receipt. The forecast appears, the allowance bar moves, and the payment shows up on the **Payments** board.
+- **Try the bulk dataset · 5 XLM.** This is above the 1 XLM per-payment cap, so your account refuses it and names the rule (`AgentPerTxLimitExceeded`). Nothing is spent.
+
+If you gave the agent a different payee, the panel says so: click **Allow the test shop** to add the shop to its recipients (a policy update signed by your approvers), or press a button anyway to watch the refusal.
+
+### Step 6. Try the controls
 
 Everything is a real transaction, signed in your browser:
 
@@ -125,7 +134,7 @@ Everything is a real transaction, signed in your browser:
 - **Recovery** board: start a guardian recovery, cancel it with one approver during the waiting period, or finish it once the period is over. New approver keys are created and saved in your vault.
 - **Signing as** (sidebar): choose which approvers sign and whether they use ML-DSA, Ed25519 or both.
 
-### Step 6. Lock and unlock
+### Step 7. Lock and unlock
 
 Reloading the page, or clicking **Lock** in the Your keys panel, locks the account. Enter your password to unlock it again. A wrong password is refused and nothing is decrypted.
 

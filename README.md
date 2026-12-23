@@ -348,6 +348,7 @@ Anyone can create and run their own Grypt account from [grypt.vercel.app/app](ht
 - **The server never sees a key.** Signed transactions go to Soroban RPC through `/api/rpc`, a relay that only forwards a fixed list of JSON-RPC methods. `/api/friendbot` funds testnet addresses.
 - **Mainnet uses Freighter as the fee payer.** The account's approver keys stay in the browser vault. Freighter signs only the fee-paying transactions: code upload, deploy, moving XLM in, and creating agent accounts.
 - **Backup and export.** **Download backup** saves the encrypted vault as a file, and the create screen restores it. **Export for the CLI** downloads an unencrypted `keystore.json` (after a warning) and `deployments/<network>.json`, so the account can move to the terminal tools or onto several devices.
+- **Try a payment.** On testnet, each agent's drawer can buy from the Grypt test shop (`/api/shop`, `dashboard/shop.js`): a paid API that sells a 0.25 XLM forecast and a 5 XLM dataset over x402 and acts as its own facilitator. The agent signs with its own key in the browser, and the account enforces the policy, so visitors see a real receipt, or a named refusal when the price breaks a cap. The shop's key is the `SHOP_SECRET` env var on Vercel; locally it reuses `.grypt/merchant.json`.
 - **Connect your agent.** Each agent's drawer shows the env vars and the `GryptPayer` snippet the agent program needs.
 
 ### Dashboard (local signing server)
@@ -424,7 +425,7 @@ Environment variables are documented in [`.env.example`](.env.example). Every en
 
 ### Public read-only dashboard on Vercel
 
-Live at **[grypt.vercel.app](https://grypt.vercel.app)**; every push to `main` redeploys it. The repo deploys as-is to Vercel as a **read-only** view of the account in `deployments/testnet.json`. The static landing page and UI are served from `dashboard/public` (`/`, `/app/`, `/guide/`). Serverless functions in `api/` (`overview`, `history`, `networks`, `can-pay`, all taking `?network=`) read Soroban RPC. `rpc` and `friendbot` relay requests for [browser accounts](#browser-accounts-no-terminal). No keystore is uploaded (`.vercelignore` excludes `.grypt/` and `.env`) and the server signs nothing. For the demo account, every control that needs approver keys is hidden. Visitors can see agents, live remaining limits, policy, recovery state and the labelled activity feed, and can dry-run payments against the real policy.
+Live at **[grypt.vercel.app](https://grypt.vercel.app)**; every push to `main` redeploys it. The repo deploys as-is to Vercel as a **read-only** view of the account in `deployments/testnet.json`. The static landing page and UI are served from `dashboard/public` (`/`, `/app/`, `/guide/`). Serverless functions in `api/` (`overview`, `history`, `networks`, `can-pay`, all taking `?network=`) read Soroban RPC. `rpc` and `friendbot` relay requests for [browser accounts](#browser-accounts-no-terminal), and `shop` is the testnet test shop (it needs `SHOP_SECRET`, a funded testnet key that pays settlement fees and receives the test payments). No keystore is uploaded (`.vercelignore` excludes `.grypt/` and `.env`) and the server signs nothing. For the demo account, every control that needs approver keys is hidden. Visitors can see agents, live remaining limits, policy, recovery state and the labelled activity feed, and can dry-run payments against the real policy.
 
 ```bash
 npm i -g vercel
@@ -432,7 +433,7 @@ vercel            # preview
 vercel --prod     # production
 ```
 
-No environment variables are required. Optional ones are `GRYPT_NETWORK` (default `testnet`) and `GRYPT_RPC_URL`. To run the same mode locally: `DASHBOARD_READONLY=1 npm run dashboard`. Signing stays local with `npm run dashboard`.
+Only the test shop needs an environment variable: `SHOP_SECRET`, a testnet secret key funded by friendbot (without it, the "Try a payment" panel says the shop is unavailable and everything else works). Optional ones are `GRYPT_NETWORK` (default `testnet`) and `GRYPT_RPC_URL`. To run the same mode locally: `DASHBOARD_READONLY=1 npm run dashboard`. Signing stays local with `npm run dashboard`.
 
 The activity feed merges live events with `deployments/testnet-timeline.json`, an archive written by `scripts/snapshot-history.js`, so history older than the RPC's ~7-day event window still shows. Re-run `scripts/maintain.sh` (or just the snapshot script) and redeploy to refresh it.
 

@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { loadContext, NETWORK_NAMES, recordTx, GryptError, jsonBig } from '../sdk/index.js';
 import { actions } from './actions.js';
 import { relayRpc, relayFriendbot, RelayError } from './relay.js';
+import { shopRequest, ShopError } from './shop.js';
 import { overview as readOverview, history as readHistory, networks as readNetworks } from './readmodel.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -90,6 +91,18 @@ const server = http.createServer(async (req, res) => {
         return send(res, out.status, out.text, 'application/json; charset=utf-8');
       } catch (e) {
         return send(res, e instanceof RelayError ? e.status : 502, { error: e.message });
+      }
+    }
+    if (url.pathname === '/api/shop') {
+      // Test shop (payment-gated by x402, so no dashboard token).
+      try {
+        if (req.method !== 'GET') throw new ShopError(405, 'GET only');
+        const q = url.searchParams;
+        const out = await shopRequest({ network: q.get('network') ?? 'testnet', item: q.get('item'), city: q.get('city'), payment: req.headers['x-payment'], resource: url.toString() });
+        res.writeHead(out.status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...out.headers });
+        return res.end(json(out.body));
+      } catch (e) {
+        return send(res, e instanceof ShopError ? e.status : 500, { error: e.message });
       }
     }
     if (url.pathname.startsWith('/api/')) {

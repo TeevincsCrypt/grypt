@@ -21,6 +21,9 @@ import {
   transferIn,
   toUnits,
   parseDuration,
+  GryptPayer,
+  PaymentDenied,
+  fmtAmount,
 } from '../sdk/index.js';
 import { overview as readOverview, history as readHistory } from '../dashboard/readmodel.js';
 import { actions } from '../dashboard/actions.js';
@@ -214,6 +217,45 @@ export function agentSecret(network, address) {
   const { keystore } = need(network);
   const a = keystore.agents.find((x) => Keypair.fromSecret(x.secret).publicKey() === address);
   return a ? { label: a.label, secret: a.secret } : null;
+}
+
+// ---------------------------------------------------------------------------
+// test shop: watch an agent pay over x402 (testnet)
+// ---------------------------------------------------------------------------
+
+/** The test shop's catalog: its address (payTo), asset and items. */
+export async function shopCatalog(network) {
+  const r = await fetch(`${origin()}/api/shop?network=${network}`);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.error ?? `test shop answered ${r.status}`);
+  return body;
+}
+
+/**
+ * Has the agent buy `item` from the test shop, signing with its own key.
+ * Returns {paid: true, ...} or {paid: false, reason} when the policy refuses.
+ */
+export async function tryPayment(network, address, item) {
+  const { k } = need(network);
+  const a = agentSecret(network, address);
+  if (!a) throw new Error('this agent key is not held in this browser');
+  const payer = new GryptPayer({ client: k.client, agent: Keypair.fromSecret(a.secret), prefer: ['x402'] });
+  const url = `${origin()}/api/shop?network=${network}&item=${encodeURIComponent(item)}&city=Lisbon`;
+  try {
+    const { data, payment } = await payer.fetch(url);
+    const hash = payment?.merchantReceipt?.transaction ?? data?.paid?.hash ?? null;
+    const label = `${a.label} paid ${fmtAmount(payment.amount)} XLM to the test shop (x402)`;
+    if (hash) {
+      const rec = loadRecord(network) ?? {};
+      rec.transactions = [...(rec.transactions ?? []), { label, hash, at: new Date().toISOString() }].slice(-50);
+      saveRecord(network, rec);
+      k.deployment = rec;
+    }
+    return { paid: true, label, hash, amount: fmtAmount(payment.amount), data, remaining: payment.decision };
+  } catch (e) {
+    if (e instanceof PaymentDenied) return { paid: false, code: e.code, reason: e.message };
+    throw e;
+  }
 }
 
 /** Plain keystore + deployment record, for moving the account to the CLI. */

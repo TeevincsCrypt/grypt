@@ -1256,6 +1256,7 @@ function openAgent(agent) {
        <button class="btn sm primary" data-op="edit">${st === 'revoked' ? 'Re-grant' : 'Modify policy'}</button>
        ${st !== 'revoked' ? `<button class="btn sm danger" data-op="revoke">Revoke now</button>` : ''}
      </div></section>
+     ${state.browser && NETWORK === 'testnet' && st !== 'revoked' && state.local.agents.some((x) => x.address === d.agent) ? `<section id="shop-box"><h4>Try a payment</h4><p class="muted" style="margin:0 0 10px">Have this agent buy from the Grypt test shop, a small paid API on testnet. The agent pays over x402 with its own key, and your account checks the policy before any XLM moves.</p><div id="shop-allow" class="muted" style="margin-bottom:10px">Checking the shop…</div><div class="actions"><button class="btn sm primary" data-shop="forecast" disabled>Buy a forecast · 0.25 XLM</button><button class="btn sm" data-shop="dataset" disabled>Try the bulk dataset · 5 XLM</button></div><div id="shop-result"></div></section>` : ''}
      ${state.browser ? `<section><h4>Connect your agent</h4><p class="muted" style="margin:0 0 10px">Your agent program signs its payments with this agent's key. The account refuses anything outside the policy above.</p><button class="btn sm" id="reveal-secret">${icon('key')}Show setup and secret key</button><pre class="cmd" id="agent-snippet" hidden></pre></section>` : ''}
      <section><h4>Recent activity</h4>${feed.length ? `<ul class="feed">${feed.map(feedItem).join('')}</ul>` : '<p class="muted">No activity in the archive or RPC window.</p>'}</section>
      <a class="btn sm" href="${state.explorer}/account/${d.agent}" target="_blank" rel="noopener" style="align-self:flex-start">${icon('ext')}View agent on explorer</a>`,
@@ -1263,6 +1264,78 @@ function openAgent(agent) {
   $('#drawer').dataset.agent = agent;
   $$('#agent-actions [data-op]').forEach((b) => b.addEventListener('click', () => agentAction(b.dataset.op, agent, b)));
   $('#reveal-secret')?.addEventListener('click', (e) => revealAgent(agent, e.currentTarget));
+  if ($('#shop-box')) wireShop(agent, r);
+}
+
+// --- test shop: watch an agent pay (testnet, browser accounts) ---------------
+
+let shopInfo = null;
+function loadShop() {
+  if (!shopInfo) {
+    shopInfo = webMod()
+      .then((w) => w.shopCatalog('testnet'))
+      .catch((e) => {
+        shopInfo = null;
+        throw e;
+      });
+  }
+  return shopInfo;
+}
+
+async function wireShop(agent, r) {
+  const p = r.delegation.policy;
+  const box = $('#shop-box');
+  const allow = $('#shop-allow', box);
+  let shop;
+  try {
+    shop = await loadShop();
+  } catch (e) {
+    allow.textContent = `The test shop is unavailable: ${e.message}`;
+    return;
+  }
+  if (!box.isConnected) return;
+  const okRecipient = p.any_recipient || p.recipients.includes(shop.payTo);
+  const okKind = !!(p.payment_types & KIND_BITS.x402);
+  if (okRecipient && okKind) {
+    allow.innerHTML = `Shop address <span class="mono" title="${esc(shop.payTo)}">${esc(short(shop.payTo))}</span> · allowed by this policy.`;
+  } else {
+    const missing = [!okRecipient && 'the shop is not one of its recipients', !okKind && 'x402 is not one of its payment types'].filter(Boolean).join(', and ');
+    allow.innerHTML = `<div class="verdict" style="margin-bottom:8px">This agent can't pay the shop yet: ${esc(missing)}. Try anyway to see the refusal, or allow the shop (a policy update signed by your approvers).</div><button class="btn sm" id="shop-allow-btn">Allow the test shop</button>`;
+    $('#shop-allow-btn', allow).addEventListener('click', () => openDelegate(agent, { addRecipient: shop.payTo }));
+  }
+  $$('[data-shop]', box).forEach((b) => {
+    b.disabled = false;
+    b.addEventListener('click', () => buyFromShop(agent, b.dataset.shop));
+  });
+}
+
+async function buyFromShop(agent, item) {
+  const out = $('#shop-result');
+  $$('[data-shop]').forEach((b) => (b.disabled = true));
+  out.innerHTML = `<div class="verdict" style="margin-top:10px">Checking the policy, signing as the agent, paying…</div>`;
+  let res;
+  try {
+    res = await (await webMod()).tryPayment(NETWORK, agent, item);
+  } catch (e) {
+    out.innerHTML = `<div class="verdict no" style="margin-top:10px"><b>Payment failed</b> · ${esc(e.message)}</div>`;
+    $$('[data-shop]').forEach((b) => (b.disabled = false));
+    return;
+  }
+  let html;
+  if (res.paid) {
+    const days = (res.data?.days ?? []).slice(0, 3).map((d) => `${esc(d.date.slice(5))} ${esc(d.high_c)}°/${esc(d.low_c)}°`).join(' · ');
+    const link = res.hash ? ` <a href="${state.explorer}/tx/${res.hash}" target="_blank" rel="noopener">View transaction</a>` : '';
+    html = `<div class="verdict ok" style="margin-top:10px"><b>✔ Paid ${esc(res.amount)} XLM</b> · the shop delivered ${item === 'forecast' ? `the Lisbon forecast: ${days}` : 'the dataset'}.${link}<br><span class="muted">The receipt is on-chain, and the allowance above now counts it.</span></div>`;
+    toast(`✔ ${res.label}`, res.hash ? `<a href="${state.explorer}/tx/${res.hash}" target="_blank" rel="noopener">${res.hash}</a>` : '', 'ok');
+  } else {
+    html = `<div class="verdict no" style="margin-top:10px"><b>✘ Refused by your account</b> · ${esc(res.reason)}<br><span class="muted">Nothing was spent: the policy check runs before any transaction is built.</span></div>`;
+  }
+  await refresh();
+  if ($('#drawer').dataset.agent === agent && $('#shop-box')) {
+    openAgent(agent);
+    const el = $('#shop-result');
+    if (el) el.innerHTML = html;
+  } else if (out.isConnected) out.innerHTML = html;
 }
 
 function openPayment(tx, id) {
@@ -1305,7 +1378,7 @@ function openEvent(e) {
 
 // --- delegate form (drawer) ---------------------------------------------------
 
-function openDelegate(agent) {
+function openDelegate(agent, { addRecipient = null } = {}) {
   const r = agent ? state.agents.find((x) => x.delegation.agent === agent) : null;
   const mode = r && STATUS[r.delegation.status] !== 'revoked' ? 'update' : 'grant';
   const title = r ? (mode === 'update' ? `Modify ${r.delegation.policy.label}` : `Re-grant ${r.delegation.policy.label}`) : 'New delegation';
@@ -1337,10 +1410,24 @@ function openDelegate(agent) {
     $$('[name=kinds]', f).forEach((cb) => (cb.checked = !!(p.payment_types & KIND_BITS[cb.value])));
     const left = Number(p.valid_until) - Date.now() / 1000;
     f.expires.value = Number(p.valid_until) ? `${Math.max(1, Math.round(left / 86400))}d` : '';
+    if (addRecipient) {
+      if (!p.any_recipient && !p.recipients.includes(addRecipient)) f.recipients.value = [...p.recipients, addRecipient].join(', ');
+      const x = $('[name=kinds][value=x402]', f);
+      if (x) x.checked = true;
+    }
   } else {
     f.label.value = state.local.agents.find((x) => x.address === sel.value)?.label ?? '';
     const merchant = state.agents.flatMap((x) => x.delegation.policy.recipients)[0];
     if (merchant) f.recipients.value = merchant;
+    else if (state.browser && NETWORK === 'testnet') {
+      // A brand-new account: suggest the test shop so the agent can try a payment.
+      loadShop()
+        .then((shop) => {
+          if (!f.recipients.value.trim()) f.recipients.value = shop.payTo;
+          f.recipients.title = 'The Grypt test shop on testnet. Replace it or add addresses, separated by commas.';
+        })
+        .catch(() => {});
+    }
   }
 
   const sync = () => {

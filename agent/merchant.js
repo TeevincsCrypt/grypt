@@ -25,6 +25,7 @@ import path from 'node:path';
 import { Keypair } from '@stellar/stellar-sdk';
 import { Chain, PaymentGate, loadDeployment, toUnits, fmtAmount } from '../sdk/index.js';
 import { groqChat } from './llm.js';
+import { forecast } from '../dashboard/shop.js';
 
 const network = process.env.GRYPT_NETWORK ?? 'testnet';
 const port = Number(process.env.MERCHANT_PORT ?? 4021);
@@ -64,19 +65,6 @@ const catalog = () => ({
 // ---------------------------------------------------------------------------
 // content
 // ---------------------------------------------------------------------------
-
-function forecast(city) {
-  // Deterministic synthetic forecast (demo data; no upstream weather API).
-  let seed = [...city].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
-  const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) % 1000) / 1000;
-  const base = 6 + rnd() * 12;
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(Date.now() + i * 86400e3).toISOString().slice(0, 10);
-    const hi = Math.round(base + rnd() * 4);
-    return { date: d, high_c: hi, low_c: hi - 4 - Math.round(rnd() * 5), rain_pct: Math.round(rnd() * 100) };
-  });
-  return { city, source: 'grypt-demo synthetic model', days };
-}
 
 async function research(topic) {
   const text = await groqChat(

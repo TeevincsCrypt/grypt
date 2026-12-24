@@ -1,0 +1,225 @@
+{
+ "voice": "af_heart",
+ "scenes": [
+  {
+   "id": "p1",
+   "lines": [
+    [
+     "This is Grypt: a quantum-resistant smart account on Stellar.",
+     "This is Gript: a quantum resistant smart account on Stellar."
+    ],
+    [
+     "It gives AI agents a budget, not your keys.",
+     "It gives A.I. agents a budget. Not your keys."
+    ]
+   ]
+  },
+  {
+   "id": "p2",
+   "lines": [
+    [
+     "AI agents are starting to pay for things on their own: an API call, a dataset, a minute of compute.",
+     "A.I. agents are starting to pay for things on their own. An A.P.I. call, a dataset, a minute of compute."
+    ],
+    [
+     "The easy way is to hand them a wallet key.",
+     "The easy way is to hand them a wallet key."
+    ],
+    [
+     "But a key has no limits. One bug or one malicious prompt, and everything can go.",
+     "But a key has no limits. One bug, or one malicious prompt, and everything can go."
+    ]
+   ]
+  },
+  {
+   "id": "p3",
+   "lines": [
+    [
+     "Grypt replaces the key with a policy.",
+     "Gript replaces the key with a policy."
+    ],
+    [
+     "Each agent gets its own key and a written budget: per payment, per day, in total, which payees, which payment types, until when.",
+     "Each agent gets its own key, and a written budget. Per payment, per day, in total. Which payees, which payment types, and until when."
+    ],
+    [
+     "The contract checks every payment on-chain and refuses anything outside it.",
+     "The contract checks every payment on chain, and refuses anything outside it."
+    ]
+   ]
+  },
+  {
+   "id": "p4",
+   "lines": [
+    [
+     "Any one approver can freeze the account or revoke an agent instantly.",
+     "Any one approver can freeze the account, or revoke an agent, instantly."
+    ],
+    [
+     "Approvers sign with post-quantum ML-DSA, verified on-chain through Stellar's Protocol 30, alongside Ed25519.",
+     "Approvers sign with post quantum M.L. D.S.A. signatures, verified on chain through Stellar's protocol thirty, alongside ed twenty-five five nineteen."
+    ],
+    [
+     "Guardians can recover the account after a time lock.",
+     "And guardians can recover the account after a time lock."
+    ]
+   ]
+  },
+  {
+   "id": "p5",
+   "lines": [
+    [
+     "Agents pay the way the web is starting to: x402 and MPP, with an on-chain receipt for every payment.",
+     "Agents pay the way the web is starting to. X four oh two, and M.P.P. With an on chain receipt for every payment."
+    ],
+    [
+     "Let me show you. No terminal, no code, just a browser.",
+     "Let me show you. No terminal. No code. Just a browser."
+    ]
+   ]
+  },
+  {
+   "id": "w1",
+   "lines": [
+    [
+     "This is grypt.vercel.app. I'll click Create your account.",
+     "This is gript dot vercel dot app. I'll click, create your account."
+    ]
+   ]
+  },
+  {
+   "id": "w2",
+   "lines": [
+    [
+     "I choose a password, and Grypt creates my keys right here in the browser, encrypted with that password.",
+     "I choose a password, and Gript creates my keys right here in the browser, encrypted with that password."
+    ],
+    [
+     "Three approvers with ML-DSA keys, two of them hybrid with Ed25519, plus two recovery guardians.",
+     "Three approvers with M.L. D.S.A. keys, two of them hybrid with ed twenty-five five nineteen, plus two recovery guardians."
+    ],
+    [
+     "It checks that testnet runs protocol 30, gets free testnet XLM for fees, and deploys my own account contract.",
+     "It checks that testnet runs protocol thirty, gets free testnet lumens for fees, and deploys my own account contract."
+    ]
+   ]
+  },
+  {
+   "id": "w3",
+   "lines": [
+    [
+     "The account is live. First, I download the encrypted backup, because my keys exist only in this browser.",
+     "The account is live. First, I download the encrypted backup, because my keys exist only in this browser."
+    ]
+   ]
+  },
+  {
+   "id": "w4",
+   "lines": [
+    [
+     "Now I delegate to an agent. I'll call it shop-bot.",
+     "Now I delegate to an agent. I'll call it shop bot."
+    ],
+    [
+     "One XLM per payment, five a day, twenty in total, only to the Grypt test shop, for seven days.",
+     "One lumen per payment, five a day, twenty in total. Only to the Gript test shop, for seven days."
+    ],
+    [
+     "Two approvers sign the grant with their post-quantum keys.",
+     "Two approvers sign the grant with their post quantum keys."
+    ]
+   ]
+  },
+  {
+   "id": "w5",
+   "lines": [
+    [
+     "shop-bot now has its own key and an on-chain budget. Its drawer shows the policy and what it has left to spend.",
+     "Shop bot now has its own key, and an on chain budget. Its panel shows the policy, and what it has left to spend."
+    ]
+   ]
+  },
+  {
+   "id": "w6",
+   "lines": [
+    [
+     "Let's have it buy something. The test shop sells a weather forecast for 0.25 XLM over x402.",
+     "Let's have it buy something. The test shop sells a weather forecast for a quarter of a lumen, over X four oh two."
+    ],
+    [
+     "The agent signs with its own key, my account checks every rule, and the shop settles the payment.",
+     "The agent signs with its own key, my account checks every rule, and the shop settles the payment."
+    ],
+    [
+     "Paid. The forecast is delivered.",
+     "Paid. And the forecast is delivered."
+    ]
+   ]
+  },
+  {
+   "id": "w7",
+   "lines": [
+    [
+     "Now the 5 XLM dataset. That's above the 1 XLM cap.",
+     "Now the five lumen dataset. That's above the one lumen cap."
+    ],
+    [
+     "My account refuses it, names the rule, and nothing is spent. Even a prompt-injected agent can't get past this.",
+     "My account refuses it, names the rule, and nothing is spent. Even a prompt injected agent can't get past this."
+    ]
+   ]
+  },
+  {
+   "id": "w8",
+   "lines": [
+    [
+     "Is it really on-chain? The Payments board reads each receipt straight from the contract.",
+     "Is it really on chain? The payments board reads each receipt straight from the contract."
+    ],
+    [
+     "View transaction opens it on Stellar Expert, a public block explorer.",
+     "View transaction, opens it on Stellar Expert, a public block explorer."
+    ],
+    [
+     "A successful Soroban call: my account authorized the agent, raised Grypt's payment receipt event, and sent 0.25 XLM to the shop.",
+     "A successful Soroban call. My account authorized the agent, raised Gript's payment receipt event, and sent a quarter of a lumen to the shop."
+    ]
+   ]
+  },
+  {
+   "id": "w9",
+   "lines": [
+    [
+     "Back in the dashboard, the Activity board labels who did what: human, agent or guardian.",
+     "Back in the dashboard, the activity board labels who did what. Human, agent, or guardian."
+    ]
+   ]
+  },
+  {
+   "id": "w10",
+   "lines": [
+    [
+     "If something looks wrong: Emergency freeze. One approver, one signature.",
+     "If something ever looks wrong, emergency freeze. One approver, one signature."
+    ],
+    [
+     "Now even the forecast is refused, because the account is frozen. Unfreezing needs the post-quantum quorum.",
+     "Now even the forecast is refused, because the account is frozen. Unfreezing needs the post quantum quorum."
+    ]
+   ]
+  },
+  {
+   "id": "w11",
+   "lines": [
+    [
+     "That's Grypt: give AI agents a budget, not your keys.",
+     "That's Gript. Give A.I. agents a budget, not your keys."
+    ],
+    [
+     "Try it free on testnet at grypt.vercel.app. Built for Stellar Hacks: Full Orbit.",
+     "Try it free on testnet, at gript dot vercel dot app. Built for Stellar Hacks, Full Orbit."
+    ]
+   ]
+  }
+ ]
+}

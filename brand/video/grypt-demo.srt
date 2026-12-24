@@ -1,0 +1,139 @@
+1
+00:00:00,806 --> 00:00:04,319
+This is Grypt: a quantum-resistant smart account on Stellar.
+
+2
+00:00:04,669 --> 00:00:07,649
+It gives AI agents a budget, not your keys.
+
+3
+00:00:08,854 --> 00:00:15,589
+AI agents are starting to pay for things on their own: an API call, a dataset, a minute of compute.
+
+4
+00:00:15,939 --> 00:00:18,343
+The easy way is to hand them a wallet key.
+
+5
+00:00:18,546 --> 00:00:23,659
+But a key has no limits. One bug or one malicious prompt, and everything can go.
+
+6
+00:00:24,868 --> 00:00:26,995
+Grypt replaces the key with a policy.
+
+7
+00:00:27,345 --> 00:00:35,146
+Each agent gets its own key and a written budget: per payment, per day, in total, which payees, which payment types, until when.
+
+8
+00:00:35,350 --> 00:00:39,738
+The contract checks every payment on-chain and refuses anything outside it.
+
+9
+00:00:40,946 --> 00:00:45,185
+Any one approver can freeze the account or revoke an agent instantly.
+
+10
+00:00:45,535 --> 00:00:55,640
+Approvers sign with post-quantum ML-DSA, verified on-chain through Stellar's Protocol 30, alongside Ed25519.
+
+11
+00:00:55,846 --> 00:00:59,125
+Guardians can recover the account after a time lock.
+
+12
+00:01:00,339 --> 00:01:07,756
+Agents pay the way the web is starting to: x402 and MPP, with an on-chain receipt for every payment.
+
+13
+00:01:08,106 --> 00:01:11,385
+Let me show you. No terminal, no code, just a browser.
+
+14
+00:01:13,157 --> 00:01:17,054
+This is grypt.vercel.app. I'll click Create your account.
+
+15
+00:01:17,404 --> 00:01:23,392
+I choose a password, and Grypt creates my keys right here in the browser, encrypted with that password.
+
+16
+00:01:25,017 --> 00:01:33,522
+Three approvers with ML-DSA keys, two of them hybrid with Ed25519, plus two recovery guardians.
+
+17
+00:01:33,722 --> 00:01:41,033
+It checks that testnet runs protocol 30, gets free testnet XLM for fees, and deploys my own account contract.
+
+18
+00:01:41,383 --> 00:01:48,160
+The account is live. First, I download the encrypted backup, because my keys exist only in this browser.
+
+19
+00:01:48,260 --> 00:01:51,581
+Now I delegate to an agent. I'll call it shop-bot.
+
+20
+00:01:53,627 --> 00:01:59,658
+One XLM per payment, five a day, twenty in total, only to the Grypt test shop, for seven days.
+
+21
+00:02:00,709 --> 00:02:03,881
+Two approvers sign the grant with their post-quantum keys.
+
+22
+00:02:04,831 --> 00:02:11,864
+shop-bot now has its own key and an on-chain budget. Its drawer shows the policy and what it has left to spend.
+
+23
+00:02:12,214 --> 00:02:18,927
+Let's have it buy something. The test shop sells a weather forecast for 0.25 XLM over x402.
+
+24
+00:02:19,029 --> 00:02:24,633
+The agent signs with its own key, my account checks every rule, and the shop settles the payment.
+
+25
+00:02:24,683 --> 00:02:26,959
+Paid. The forecast is delivered.
+
+26
+00:02:27,121 --> 00:02:30,976
+Now the 5 XLM dataset. That's above the 1 XLM cap.
+
+27
+00:02:31,326 --> 00:02:38,530
+My account refuses it, names the rule, and nothing is spent. Even a prompt-injected agent can't get past this.
+
+28
+00:02:38,580 --> 00:02:43,523
+Is it really on-chain? The Payments board reads each receipt straight from the contract.
+
+29
+00:02:45,191 --> 00:02:49,771
+View transaction opens it on Stellar Expert, a public block explorer.
+
+30
+00:02:50,121 --> 00:02:59,053
+A successful Soroban call: my account authorized the agent, raised Grypt's payment receipt event, and sent 0.25 XLM to the shop.
+
+31
+00:03:03,242 --> 00:03:08,718
+Back in the dashboard, the Activity board labels who did what: human, agent or guardian.
+
+32
+00:03:09,068 --> 00:03:13,776
+If something looks wrong: Emergency freeze. One approver, one signature.
+
+33
+00:03:17,360 --> 00:03:24,265
+Now even the forecast is refused, because the account is frozen. Unfreezing needs the post-quantum quorum.
+
+34
+00:03:28,908 --> 00:03:32,485
+That's Grypt: give AI agents a budget, not your keys.
+
+35
+00:03:32,835 --> 00:03:38,482
+Try it free on testnet at grypt.vercel.app. Built for Stellar Hacks: Full Orbit.

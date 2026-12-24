@@ -1264,7 +1264,10 @@ function openAgent(agent) {
   $('#drawer').dataset.agent = agent;
   $$('#agent-actions [data-op]').forEach((b) => b.addEventListener('click', () => agentAction(b.dataset.op, agent, b)));
   $('#reveal-secret')?.addEventListener('click', (e) => revealAgent(agent, e.currentTarget));
-  if ($('#shop-box')) wireShop(agent, r);
+  if ($('#shop-box')) {
+    wireShop(agent, r);
+    if (shopLast?.agent === agent) $('#shop-result').innerHTML = shopLast.html;
+  }
 }
 
 // --- test shop: watch an agent pay (testnet, browser accounts) ---------------
@@ -1309,8 +1312,14 @@ async function wireShop(agent, r) {
   });
 }
 
+// The last test-shop result per agent survives the periodic refresh, which re-renders the drawer.
+let shopLast = null;
+let shopBusy = false;
+
 async function buyFromShop(agent, item) {
   const out = $('#shop-result');
+  shopBusy = true;
+  shopLast = null;
   $$('[data-shop]').forEach((b) => (b.disabled = true));
   out.innerHTML = `<div class="verdict" style="margin-top:10px">Checking the policy, signing as the agent, paying…</div>`;
   let res;
@@ -1319,6 +1328,7 @@ async function buyFromShop(agent, item) {
   } catch (e) {
     out.innerHTML = `<div class="verdict no" style="margin-top:10px"><b>Payment failed</b> · ${esc(e.message)}</div>`;
     $$('[data-shop]').forEach((b) => (b.disabled = false));
+    shopBusy = false;
     return;
   }
   let html;
@@ -1330,12 +1340,10 @@ async function buyFromShop(agent, item) {
   } else {
     html = `<div class="verdict no" style="margin-top:10px"><b>✘ Refused by your account</b> · ${esc(res.reason)}<br><span class="muted">Nothing was spent: the policy check runs before any transaction is built.</span></div>`;
   }
+  shopLast = { agent, html };
+  shopBusy = false;
   await refresh();
-  if ($('#drawer').dataset.agent === agent && $('#shop-box')) {
-    openAgent(agent);
-    const el = $('#shop-result');
-    if (el) el.innerHTML = html;
-  } else if (out.isConnected) out.innerHTML = html;
+  if (out.isConnected) out.innerHTML = html;
 }
 
 function openPayment(tx, id) {
@@ -1528,7 +1536,11 @@ async function refresh() {
   const openAgentId = $('#drawer').dataset.agent;
   if (document.activeElement?.closest?.('form')) return; // don't clobber a form being edited
   setView(location.hash.slice(1) || view);
-  if (openAgentId && $('#drawer').classList.contains('on')) openAgent(openAgentId);
+  if (openAgentId && $('#drawer').classList.contains('on') && !shopBusy) {
+    const scroll = $('#drawer-b').scrollTop;
+    openAgent(openAgentId);
+    $('#drawer-b').scrollTop = scroll;
+  }
 }
 
 renderNetSwitch();

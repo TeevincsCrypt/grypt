@@ -5,3 +5,4 @@ node_modules/
 *.log
 .stellar/
 test_snapshots/
+brand/video/*.mp4

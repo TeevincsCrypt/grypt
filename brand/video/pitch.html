@@ -1,0 +1,170 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:900px;overflow:hidden;background:#0b1024;font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:'JetBrains Mono',monospace}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;overflow:hidden}
+.slide.on{opacity:1}
+.light{color:#0e0e11;background:radial-gradient(1100px 600px at 85% -10%,#c9c6f0 0%,transparent 60%),radial-gradient(800px 500px at 0% 30%,#a7a4dc 0%,transparent 60%),#9e9bd3}
+.dark{color:#fff;background:radial-gradient(900px 520px at 80% 20%,rgba(35,84,203,.5) 0%,transparent 70%),radial-gradient(700px 500px at 5% 110%,rgba(35,84,203,.35) 0%,transparent 70%),#0b1024}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:50px 50px;-webkit-mask-image:radial-gradient(1000px 600px at 60% 45%,#000 25%,transparent 78%);animation:drift 30s linear infinite}
+@keyframes drift{to{background-position:50px 50px}}
+.logo{position:absolute;left:96px;top:66px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:32px;letter-spacing:-.03em}
+.logo svg{width:54px}
+h1{font-weight:800;letter-spacing:-.045em;line-height:.98}
+.light h1 span,.light .hl{color:#2354cb}
+.dark h1 span,.dark .hl{color:#8fb0ff}
+.card{background:#fff;color:#0e0e11;border-radius:20px;box-shadow:0 30px 70px rgba(20,18,60,.35)}
+/* reveal */
+.r{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.on .r.in{opacity:1;transform:none}
+.kicker{font-size:18px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.light .kicker{color:#3a3950}.dark .kicker{color:#8fb0ff}
+
+/* p1 */
+#p1 .big{position:absolute;left:96px;top:250px}
+#p1 .big svg{width:150px}
+#p1 h1{position:absolute;left:94px;top:440px;font-size:96px}
+#p1 .eyebrow{position:absolute;left:96px;top:170px;display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.55);padding:10px 18px;border-radius:999px;font-size:21px;font-weight:600;color:#2b2b31}
+#p1 .eyebrow i{width:10px;height:10px;border-radius:50%;background:#17a34a;box-shadow:0 0 0 4px rgba(23,163,74,.2)}
+#p1 .chips{position:absolute;left:96px;top:700px;display:flex;gap:12px}
+.chip{font-size:19px;font-weight:600;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.6)}
+
+/* p2 */
+#p2 h1{position:absolute;left:96px;top:170px;font-size:76px}
+#p2 .buys{position:absolute;left:96px;top:330px;display:flex;gap:22px}
+#p2 .buy{width:300px;padding:22px 24px}
+#p2 .buy .k{font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b6a80}
+#p2 .buy .t{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:-.02em}
+#p2 .buy .p{font-size:20px;color:#2354cb;font-weight:700;margin-top:10px}
+#p2 .key{position:absolute;left:96px;top:560px;width:640px;padding:26px 28px;display:flex;gap:20px;align-items:center}
+#p2 .key .ic{width:70px;height:70px;border-radius:18px;background:#fff4e5;display:grid;place-items:center;font-size:38px}
+#p2 .key .t{font-size:30px;font-weight:800;letter-spacing:-.02em}
+#p2 .key .d{font-size:20px;color:#45445a;margin-top:4px}
+#p2 .boom{position:absolute;left:790px;top:560px;width:714px;padding:26px 30px;border-radius:20px;background:#3b0d12;border:2px solid #f04438;color:#fecdca}
+#p2 .boom .t{font-size:30px;font-weight:800;color:#fff;letter-spacing:-.02em}
+#p2 .boom .d{font-size:21px;margin-top:8px;line-height:1.4}
+
+/* p3 */
+#p3 h1{position:absolute;left:96px;top:170px;font-size:80px}
+#p3 .pol{position:absolute;left:860px;top:150px;width:644px;padding:26px 28px}
+#p3 .pol .top{display:flex;align-items:center;gap:12px}
+#p3 .av{width:46px;height:46px;border-radius:13px;background:#fff1e6;color:#ea580c;display:grid;place-items:center;font-weight:800;font-size:20px}
+#p3 .nm{font-size:26px;font-weight:800;letter-spacing:-.02em}
+#p3 .pill{margin-left:auto;font-size:15px;font-weight:700;color:#157f3c;background:#e8f7ee;padding:6px 12px;border-radius:999px}
+#p3 .rows{margin-top:18px;display:grid;gap:10px}
+#p3 .row{display:flex;justify-content:space-between;font-size:21px;padding:12px 14px;border-radius:12px;background:#f3f5fb}
+#p3 .row span{color:#45445a}
+#p3 .row b{font-weight:700}
+#p3 .lede{position:absolute;left:98px;top:360px;width:680px;font-size:28px;line-height:1.45;color:#2b2b31}
+#p3 .chk{position:absolute;left:96px;top:620px;width:700px;padding:22px 26px;display:flex;gap:18px;align-items:center}
+#p3 .chk .x{width:56px;height:56px;border-radius:16px;background:#e8f7ee;color:#157f3c;display:grid;place-items:center;font-size:30px;font-weight:800}
+#p3 .chk .t{font-size:24px;font-weight:800;letter-spacing:-.01em}
+#p3 .chk .d{font-size:18px;color:#45445a;margin-top:3px}
+
+/* p4 */
+#p4 h1{position:absolute;left:96px;top:170px;font-size:76px}
+#p4 .tiles{position:absolute;left:96px;right:96px;top:360px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+#p4 .tile{padding:28px 28px;height:380px;display:flex;flex-direction:column}
+#p4 .tile .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:32px;margin-bottom:20px}
+#p4 .tile .t{font-size:30px;font-weight:800;letter-spacing:-.02em}
+#p4 .tile .d{font-size:21px;color:#45445a;line-height:1.45;margin-top:12px}
+#p4 .tile .tag{margin-top:auto;align-self:flex-start;font-size:16px;font-weight:700;padding:7px 12px;border-radius:999px;background:#edf2fd;color:#1d3f9e}
+
+/* p5 */
+#p5 h1{position:absolute;left:96px;top:170px;font-size:80px}
+#p5 .prot{position:absolute;left:96px;top:380px;display:flex;gap:14px}
+#p5 .prot .chip{font-size:24px;padding:14px 22px;background:#fff}
+#p5 .rc{position:absolute;left:96px;top:500px;width:640px;padding:24px 28px}
+#p5 .rc .k{font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b6a80}
+#p5 .rc .row{display:flex;justify-content:space-between;font-size:20px;margin-top:12px}
+#p5 .rc .row span{color:#45445a}
+#p5 .go{position:absolute;left:860px;top:380px;width:644px;height:330px;border-radius:26px;background:#0e0e11;color:#fff;padding:40px 44px;display:flex;flex-direction:column;justify-content:center}
+#p5 .go .t{font-size:62px;font-weight:800;letter-spacing:-.04em;line-height:1}
+#p5 .go .t span{color:#8fb0ff}
+#p5 .go .d{font-size:24px;color:#aab4d6;margin-top:18px}
+
+/* outro */
+#out .big{position:absolute;left:50%;top:180px;transform:translateX(-50%)}
+#out .big svg{width:170px}
+#out h1{position:absolute;left:0;right:0;top:400px;text-align:center;font-size:84px}
+#out .url{position:absolute;left:0;right:0;top:560px;text-align:center;font-size:40px;font-weight:800;letter-spacing:-.02em}
+#out .sub{position:absolute;left:0;right:0;top:630px;text-align:center;font-size:24px;color:#aab4d6}
+#out .badge{position:absolute;left:50%;top:720px;transform:translateX(-50%);font-size:20px;font-weight:700;padding:12px 20px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);white-space:nowrap}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute"><defs><path id="G" d="M92.0 0.0L349.5 0.0A1.5 1.5 0 0 1 350.9 2.1L326.3 64.3A1.5 1.5 0 0 1 324.9 65.2L117.7 65.2A1.0 1.0 0 0 0 116.8 65.8L76.3 168.3A1.0 1.0 0 0 0 77.2 169.7L215.0 169.7A1.0 1.0 0 0 0 215.9 169.1L222.8 151.6A1.0 1.0 0 0 0 221.9 150.3L136.3 150.3A20.0 20.0 0 0 1 117.7 122.9L132.5 85.7A1.5 1.5 0 0 1 133.9 84.7L316.0 84.7A1.5 1.5 0 0 1 317.4 86.8L267.8 212.4A36.0 36.0 0 0 1 234.3 235.2L35.2 235.2A37.3 37.3 0 0 1 0.5 184.2L66.4 17.4A27.5 27.5 0 0 1 92.0 0.0Z"/></defs></svg>
+
+<div class="slide light" id="p1">
+  <div class="eyebrow r" data-step="0"><i></i>Quantum-resistant smart accounts on Stellar</div>
+  <div class="big r" data-step="0"><svg viewBox="0 0 351.4 235.2"><use href="#G" fill="#2354cb"/></svg></div>
+  <h1 class="r" data-step="0">grypt</h1>
+  <div class="r" data-step="1" style="position:absolute;left:96px;top:560px;font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1">Give AI agents a budget,<br><span class="hl">not your keys.</span></div>
+  <div class="chips r" data-step="1" style="top:740px"><span class="chip">ML-DSA (Protocol 30)</span><span class="chip">Spend policies</span><span class="chip">x402 · MPP</span><span class="chip">Freeze &amp; revoke</span></div>
+</div>
+
+<div class="slide dark" id="p2"><div class="grid"></div>
+  <div class="logo"><svg viewBox="0 0 351.4 235.2"><use href="#G" fill="#fff"/></svg>grypt</div>
+  <h1 class="r" data-step="0">AI agents pay <span>for things now.</span></h1>
+  <div class="buys">
+    <div class="card buy r" data-step="0"><div class="k">API call</div><div class="t">Weather forecast</div><div class="p">0.25 XLM</div></div>
+    <div class="card buy r" data-step="0" style="transition-delay:.15s"><div class="k">Data</div><div class="t">Bulk dataset</div><div class="p">5 XLM</div></div>
+    <div class="card buy r" data-step="0" style="transition-delay:.3s"><div class="k">Compute</div><div class="t">One GPU minute</div><div class="p">0.8 XLM</div></div>
+  </div>
+  <div class="card key r" data-step="1"><div class="ic">🔑</div><div><div class="t">The easy way: hand over a key</div><div class="d">Simple to set up. Full authority over the wallet.</div></div></div>
+  <div class="boom r" data-step="2"><div class="t">A key has no limits.</div><div class="d">One bug or one malicious prompt, and the agent can send <b>everything</b>.</div></div>
+</div>
+
+<div class="slide light" id="p3">
+  <div class="logo"><svg viewBox="0 0 351.4 235.2"><use href="#G" fill="#2354cb"/></svg>grypt</div>
+  <h1 class="r" data-step="0">Replace the key<br><span>with a policy.</span></h1>
+  <p class="lede r" data-step="1">Each agent gets its <b>own key</b> and a written budget, signed by your approvers.</p>
+  <div class="card pol r" data-step="1">
+    <div class="top"><div class="av">S</div><div class="nm">shop-bot</div><div class="pill">active</div></div>
+    <div class="rows">
+      <div class="row r" data-step="1" style="transition-delay:.2s"><span>Per payment</span><b>1 XLM</b></div>
+      <div class="row r" data-step="1" style="transition-delay:.6s"><span>Per day · in total</span><b>5 · 20 XLM</b></div>
+      <div class="row r" data-step="1" style="transition-delay:1.6s"><span>Payees</span><b>allowlist</b></div>
+      <div class="row r" data-step="1" style="transition-delay:2.3s"><span>Payment types</span><b>x402 · MPP</b></div>
+      <div class="row r" data-step="1" style="transition-delay:3.1s"><span>Valid until</span><b>7 days</b></div>
+    </div>
+  </div>
+  <div class="card chk r" data-step="2"><div class="x">✓</div><div><div class="t">Checked on-chain, every payment</div><div class="d">Anything outside the policy is refused before funds move.</div></div></div>
+</div>
+
+<div class="slide dark" id="p4"><div class="grid"></div>
+  <div class="logo"><svg viewBox="0 0 351.4 235.2"><use href="#G" fill="#fff"/></svg>grypt</div>
+  <h1 class="r" data-step="0">You stay <span>in control.</span></h1>
+  <div class="tiles">
+    <div class="card tile r" data-step="0"><div class="ic" style="background:#fdecec">❄️</div><div class="t">Freeze &amp; revoke</div><div class="d">Any one approver stops the whole account, or a single agent, instantly.</div><span class="tag">1 signature</span></div>
+    <div class="card tile r" data-step="1"><div class="ic" style="background:#edf2fd">🛡️</div><div class="t">Post-quantum approvers</div><div class="d">ML-DSA signatures verified on-chain via Stellar Protocol 30, hybrid with Ed25519.</div><span class="tag">ML-DSA-44 · 65 · 87</span></div>
+    <div class="card tile r" data-step="2"><div class="ic" style="background:#fff4e5">🧭</div><div class="t">Guardian recovery</div><div class="d">Lost keys? Guardians rotate the approvers after a time lock any approver can cancel.</div><span class="tag">time-locked</span></div>
+  </div>
+</div>
+
+<div class="slide light" id="p5">
+  <div class="logo"><svg viewBox="0 0 351.4 235.2"><use href="#G" fill="#2354cb"/></svg>grypt</div>
+  <h1 class="r" data-step="0">Pay like the web<br><span>is starting to.</span></h1>
+  <div class="prot r" data-step="0"><span class="chip">x402</span><span class="chip">MPP charge</span><span class="chip">MPP session</span></div>
+  <div class="card rc r" data-step="0" style="transition-delay:.4s"><div class="k">On-chain receipt #1</div>
+    <div class="row"><span>Agent</span><b>shop-bot</b></div><div class="row"><span>Paid</span><b>0.25 XLM · x402</b></div><div class="row"><span>Left today</span><b>4.75 XLM</b></div></div>
+  <div class="go r" data-step="1"><div class="t">Live demo.<br><span>Just a browser.</span></div><div class="d">No terminal · no code · Stellar testnet</div></div>
+</div>
+
+<div class="slide dark" id="out"><div class="grid"></div>
+  <div class="big r" data-step="0"><svg viewBox="0 0 351.4 235.2"><use href="#G" fill="#fff"/></svg></div>
+  <h1 class="r" data-step="0">Give AI agents a budget, <span>not your keys.</span></h1>
+  <div class="url r" data-step="1">grypt.vercel.app</div>
+  <div class="sub r" data-step="1">Free on testnet · open source · github.com/TeevincsCrypt/grypt</div>
+  <div class="badge r" data-step="1">Built for Stellar Hacks: Full Orbit</div>
+</div>
+
+<script>
+window.show = (id, step = 0) => {
+  document.querySelectorAll('.slide').forEach((s) => s.classList.toggle('on', s.id === id));
+  const s = document.getElementById(id);
+  s.querySelectorAll('.r').forEach((el) => {
+    if (Number(el.dataset.step ?? el.closest('[data-step]')?.dataset.step ?? 0) <= step) el.classList.add('in');
+  });
+};
+</script>
+</body></html>
